@@ -1,0 +1,6 @@
+logging:
+  level:
+    bi.cefore.rusi: DEBUG
+springdoc:
+  swagger-ui:
+    enabled: true

@@ -1,0 +1,108 @@
+# =====================================================================================
+# CEFORE-RUSI — configuration commune (les secrets viennent des variables d'environnement)
+# =====================================================================================
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+  compression:
+    enabled: true
+    mime-types: application/json,text/csv,application/pdf
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: cefore-rusi-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/cefore_rusi?useUnicode=true&characterEncoding=utf8&serverTimezone=Africa/Bujumbura&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:20}
+      minimum-idle: 5
+      pool-name: cefore-pool
+      connection-timeout: 30000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Africa/Bujumbura
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+  jackson:
+    time-zone: Africa/Bujumbura
+    default-property-inclusion: always
+  mvc:
+    format:
+      date: iso
+      date-time: iso
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+
+cefore:
+  jwt:
+    secret: ${CEFORE_JWT_SECRET:dev-secret-a-remplacer-imperativement-en-production-0123456789abcdef}
+    access-token-minutes: ${CEFORE_JWT_ACCESS_MINUTES:15}
+    refresh-token-jours: ${CEFORE_JWT_REFRESH_JOURS:7}
+    emetteur: cefore-rusi
+  cors:
+    origines: ${CEFORE_CORS_ORIGINES:http://localhost:4200}
+  stockage:
+    chemin: ${CEFORE_STOCKAGE:./stockage}
+    taille-max-octets: 20971520
+  securite:
+    cle-chiffrement: ${CEFORE_ENCRYPTION_KEY:}
+    tentatives-max: 5
+    duree-blocage-minutes: 15
+  application:
+    version: 1.0.0
+    environnement: ${CEFORE_ENVIRONNEMENT:developpement}
+    url-frontend: ${CEFORE_URL_FRONTEND:http://localhost:4200}
+
+logging:
+  level:
+    root: INFO
+    bi.cefore.rusi: INFO
+    org.hibernate.SQL: WARN

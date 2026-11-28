@@ -1,0 +1,22 @@
+# En production, toutes les valeurs sensibles DOIVENT être fournies par l'environnement.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+cefore:
+  jwt:
+    secret: ${CEFORE_JWT_SECRET}
+  securite:
+    cle-chiffrement: ${CEFORE_ENCRYPTION_KEY}
+  application:
+    environnement: production
+logging:
+  level:
+    root: WARN
+    bi.cefore.rusi: INFO

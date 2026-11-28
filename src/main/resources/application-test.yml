@@ -1,0 +1,6 @@
+cefore:
+  application:
+    environnement: recette
+logging:
+  level:
+    bi.cefore.rusi: INFO

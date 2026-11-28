@@ -1,0 +1,108 @@
+// @generated par l'outil de génération CEFORE-RUSI à partir du dictionnaire de données — ne pas modifier à la main
+package bi.cefore.rusi.rh.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+/**
+ * Données reçues du frontend pour historique contrats.
+ */
+public class HistoriqueContratRequest {
+
+    private Long entiteId;
+
+    @NotNull(message = "Contrat est obligatoire")
+    private Long contratId;
+
+    @Size(max = 30)
+    private String ancienStatut;
+
+    @NotBlank(message = "Nouveau statut est obligatoire")
+    @Size(max = 30)
+    private String nouveauStatut;
+
+    private LocalDate ancienneDateFin;
+
+    private LocalDate nouvelleDateFin;
+
+    private String motif;
+
+    private Long modifiePar;
+
+    private LocalDateTime dateModification;
+
+    public Long getEntiteId() {
+        return entiteId;
+    }
+
+    public void setEntiteId(Long entiteId) {
+        this.entiteId = entiteId;
+    }
+
+    public Long getContratId() {
+        return contratId;
+    }
+
+    public void setContratId(Long contratId) {
+        this.contratId = contratId;
+    }
+
+    public String getAncienStatut() {
+        return ancienStatut;
+    }
+
+    public void setAncienStatut(String ancienStatut) {
+        this.ancienStatut = ancienStatut;
+    }
+
+    public String getNouveauStatut() {
+        return nouveauStatut;
+    }
+
+    public void setNouveauStatut(String nouveauStatut) {
+        this.nouveauStatut = nouveauStatut;
+    }
+
+    public LocalDate getAncienneDateFin() {
+        return ancienneDateFin;
+    }
+
+    public void setAncienneDateFin(LocalDate ancienneDateFin) {
+        this.ancienneDateFin = ancienneDateFin;
+    }
+
+    public LocalDate getNouvelleDateFin() {
+        return nouvelleDateFin;
+    }
+
+    public void setNouvelleDateFin(LocalDate nouvelleDateFin) {
+        this.nouvelleDateFin = nouvelleDateFin;
+    }
+
+    public String getMotif() {
+        return motif;
+    }
+
+    public void setMotif(String motif) {
+        this.motif = motif;
+    }
+
+    public Long getModifiePar() {
+        return modifiePar;
+    }
+
+    public void setModifiePar(Long modifiePar) {
+        this.modifiePar = modifiePar;
+    }
+
+    public LocalDateTime getDateModification() {
+        return dateModification;
+    }
+
+    public void setDateModification(LocalDateTime dateModification) {
+        this.dateModification = dateModification;
+    }
+}
