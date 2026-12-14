@@ -21,6 +21,9 @@ public class TiersClientMapper implements EntityMapper<TiersClient, TiersClientR
         if (req.getTiersId() != null) {
             e.setTiersId(req.getTiersId());
         }
+        if (req.getCompteCollectifId() != null) {
+            e.setCompteCollectifId(req.getCompteCollectifId());
+        }
         if (req.getCodeClient() != null) {
             e.setCodeClient(req.getCodeClient());
         }
@@ -44,6 +47,9 @@ public class TiersClientMapper implements EntityMapper<TiersClient, TiersClientR
         if (req.getTiersId() != null) {
             e.setTiersId(req.getTiersId());
         }
+        if (req.getCompteCollectifId() != null) {
+            e.setCompteCollectifId(req.getCompteCollectifId());
+        }
         e.setCodeClient(req.getCodeClient());
         e.setLimiteCredit(req.getLimiteCredit());
         e.setConditionsPaiement(req.getConditionsPaiement());
@@ -60,6 +66,8 @@ public class TiersClientMapper implements EntityMapper<TiersClient, TiersClientR
         TiersClientResponse r = new TiersClientResponse();
         r.setId(e.getId());
         r.setTiersId(e.getTiersId());
+        r.setCompteCollectifId(e.getCompteCollectifId());
+        r.setCompteAuxiliaire(e.getCompteAuxiliaire());
         r.setCodeClient(e.getCodeClient());
         r.setLimiteCredit(e.getLimiteCredit());
         r.setConditionsPaiement(e.getConditionsPaiement());

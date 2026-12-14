@@ -34,6 +34,12 @@ public class RetenuePersonnel extends BaseEntity {
     @Column(name = "montant", nullable = false)
     private BigDecimal montant;
 
+    @Column(name = "taux_base")
+    private BigDecimal tauxBase;
+
+    @Column(name = "est_recurrente")
+    private Boolean estRecurrente = Boolean.FALSE;
+
     @Column(name = "devise_id")
     private Long deviseId;
 
@@ -146,5 +152,21 @@ public class RetenuePersonnel extends BaseEntity {
 
     public void setValidePar(Long validePar) {
         this.validePar = validePar;
+    }
+
+    public BigDecimal getTauxBase() {
+        return tauxBase;
+    }
+
+    public void setTauxBase(BigDecimal tauxBase) {
+        this.tauxBase = tauxBase;
+    }
+
+    public Boolean getEstRecurrente() {
+        return estRecurrente;
+    }
+
+    public void setEstRecurrente(Boolean estRecurrente) {
+        this.estRecurrente = estRecurrente;
     }
 }

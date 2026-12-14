@@ -20,7 +20,8 @@ import org.springframework.stereotype.Service;
 public class TiersServiceImpl extends AbstractCrudService<Tiers, TiersRequest, TiersResponse> implements TiersService {
 
     public static final ResourceDescriptor DESCRIPTOR = ResourceDescriptor.builder("tiers", "referentiel", "TIERS")
-            .search("code", "typeTiers", "nature", "nom", "prenom", "denomination", "numeroIdentification", "pays")
+            .search("comptesAuxiliaires", "code", "typeTiers", "nature", "nom", "prenom", "denomination", "numeroIdentification", "pays")
+            .field("comptesAuxiliaires", FieldType.STRING)
             .field("code", FieldType.STRING)
             .field("typeTiers", FieldType.STRING)
             .field("nature", FieldType.STRING)

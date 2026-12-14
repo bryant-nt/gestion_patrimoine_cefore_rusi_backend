@@ -9,6 +9,15 @@ import java.time.LocalDateTime;
 public class TiersResponse {
 
     private Long id;
+    private String comptesAuxiliaires;
+
+    public String getComptesAuxiliaires() {
+        return comptesAuxiliaires;
+    }
+
+    public void setComptesAuxiliaires(String comptesAuxiliaires) {
+        this.comptesAuxiliaires = comptesAuxiliaires;
+    }
     private String code;
     private String typeTiers;
     private String nature;

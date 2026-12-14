@@ -36,6 +36,12 @@ public class RetenuePersonnelMapper implements EntityMapper<RetenuePersonnel, Re
         if (req.getMontant() != null) {
             e.setMontant(req.getMontant());
         }
+        if (req.getTauxBase() != null) {
+            e.setTauxBase(req.getTauxBase());
+        }
+        if (req.getEstRecurrente() != null) {
+            e.setEstRecurrente(req.getEstRecurrente());
+        }
         if (req.getDeviseId() != null) {
             e.setDeviseId(req.getDeviseId());
         }
@@ -75,6 +81,10 @@ public class RetenuePersonnelMapper implements EntityMapper<RetenuePersonnel, Re
         if (req.getMontant() != null) {
             e.setMontant(req.getMontant());
         }
+        e.setTauxBase(req.getTauxBase());
+        if (req.getEstRecurrente() != null) {
+            e.setEstRecurrente(req.getEstRecurrente());
+        }
         e.setDeviseId(req.getDeviseId());
         if (req.getDateApplication() != null) {
             e.setDateApplication(req.getDateApplication());
@@ -97,6 +107,8 @@ public class RetenuePersonnelMapper implements EntityMapper<RetenuePersonnel, Re
         r.setPeriodePaieId(e.getPeriodePaieId());
         r.setLibelle(e.getLibelle());
         r.setMontant(e.getMontant());
+        r.setTauxBase(e.getTauxBase());
+        r.setEstRecurrente(e.getEstRecurrente());
         r.setDeviseId(e.getDeviseId());
         r.setDateApplication(e.getDateApplication());
         r.setMotif(e.getMotif());

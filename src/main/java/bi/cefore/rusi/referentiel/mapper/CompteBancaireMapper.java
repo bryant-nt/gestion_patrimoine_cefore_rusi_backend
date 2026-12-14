@@ -1,4 +1,3 @@
-// @generated par l'outil de génération CEFORE-RUSI à partir du dictionnaire de données — ne pas modifier à la main
 package bi.cefore.rusi.referentiel.mapper;
 
 import bi.cefore.rusi.referentiel.dto.request.CompteBancaireRequest;
@@ -126,9 +125,7 @@ public class CompteBancaireMapper implements EntityMapper<CompteBancaire, Compte
         if (e.getEntiteId() == null) {
             e.setEntiteId(ctx.entiteId());
         }
-        if (e.getNumeroCompte() == null || e.getNumeroCompte().isBlank()) {
-            e.setNumeroCompte(ctx.prochainNumero("comptes_bancaires"));
-        }
+        // Le numéro de compte est saisi, jamais généré.
     }
 
     @Override

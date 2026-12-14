@@ -1,6 +1,7 @@
 // @generated par l'outil de génération CEFORE-RUSI à partir du dictionnaire de données — ne pas modifier à la main
 package bi.cefore.rusi.paie.dto.request;
 
+import java.math.BigDecimal;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -34,6 +35,8 @@ public class RubriquePaieRequest {
     private String formuleCalcul;
 
     private Boolean estImposable;
+
+    private BigDecimal tauxImposable;
 
     private Boolean estCotisable;
 
@@ -167,5 +170,13 @@ public class RubriquePaieRequest {
 
     public void setEstActif(Boolean estActif) {
         this.estActif = estActif;
+    }
+
+    public BigDecimal getTauxImposable() {
+        return tauxImposable;
+    }
+
+    public void setTauxImposable(BigDecimal tauxImposable) {
+        this.tauxImposable = tauxImposable;
     }
 }

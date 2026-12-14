@@ -1,6 +1,7 @@
 // @generated par l'outil de génération CEFORE-RUSI à partir du dictionnaire de données — ne pas modifier à la main
 package bi.cefore.rusi.paie.dto.response;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -17,6 +18,8 @@ public class RubriquePaieResponse {
     private String nature;
     private String formuleCalcul;
     private Boolean estImposable;
+
+    private BigDecimal tauxImposable;
     private Boolean estCotisable;
     private Boolean entreDansBrut;
     private Boolean entreDansNet;
@@ -205,5 +208,13 @@ public class RubriquePaieResponse {
 
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
+    }
+
+    public BigDecimal getTauxImposable() {
+        return tauxImposable;
+    }
+
+    public void setTauxImposable(BigDecimal tauxImposable) {
+        this.tauxImposable = tauxImposable;
     }
 }

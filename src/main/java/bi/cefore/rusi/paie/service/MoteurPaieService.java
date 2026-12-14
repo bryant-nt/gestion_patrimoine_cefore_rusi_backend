@@ -164,10 +164,36 @@ public class MoteurPaieService {
         List<Ligne> lignes = new ArrayList<>();
         lignes.add(ligne(rub, "SAL_BASE", null, salaireBase, base, null, dec));
         BigDecimal tauxHoraire = base.divide(HEURES_MOIS, 6, RoundingMode.HALF_UP);
+        java.util.Set<String> rubriquesAgent = new java.util.HashSet<>();
         for (Map<String, Object> a : jdbc.queryForList("SELECT * FROM avantages_personnel WHERE employe_id = ? AND statut = 'ACTIF' AND nature_avantage = 'MONETAIRE' "
                 + "AND date_debut <= ? AND (date_fin IS NULL OR date_fin >= ?) AND deleted_at IS NULL", empId, fin, debut)) {
             String code = a.get("rubrique_id") != null ? codeRubrique(rub, lng(a.get("rubrique_id"))) : codeAvantage(String.valueOf(a.get("type_avantage")));
-            lignes.add(ligne(rub, code, String.valueOf(a.get("libelle")), (BigDecimal) a.get("valeur"), null, null, dec));
+            BigDecimal tauxBase = (BigDecimal) a.get("taux_base");
+            if (tauxBase != null && tauxBase.signum() > 0) {
+                // avantage exprimé en % du salaire de base (ex. indemnité de recherche 30 %)
+                lignes.add(ligne(rub, code, String.valueOf(a.get("libelle")), MoneyUtils.pourcentage(salaireBase, tauxBase), salaireBase, tauxBase, dec));
+            } else {
+                lignes.add(ligne(rub, code, String.valueOf(a.get("libelle")), (BigDecimal) a.get("valeur"), null, null, dec));
+            }
+            rubriquesAgent.add(code);
+        }
+        // rubriques par défaut de la catégorie de personnel (liste de paie CEFORE-RUSI : ANAL 6 %, logement 60 %…),
+        // sauf si l'agent a déjà un avantage sur la même rubrique (montant ou taux propre à l'agent)
+        if (emp.get("categorie_personnel_id") != null) {
+            for (Map<String, Object> d : jdbc.queryForList("SELECT rc.taux_defaut, rc.montant_defaut, r.code FROM rubriques_categories_personnel rc "
+                    + "JOIN rubriques_paie r ON r.id = rc.rubrique_id WHERE rc.categorie_personnel_id = ? AND rc.deleted_at IS NULL AND r.deleted_at IS NULL "
+                    + "AND r.est_actif = TRUE AND r.nature = 'GAIN' AND (rc.date_debut IS NULL OR rc.date_debut <= ?) AND (rc.date_fin IS NULL OR rc.date_fin >= ?) "
+                    + "ORDER BY r.ordre_affichage", lng(emp.get("categorie_personnel_id")), fin, debut)) {
+                String code = String.valueOf(d.get("code"));
+                if (rubriquesAgent.contains(code) || !rub.containsKey(code)) {
+                    continue;
+                }
+                BigDecimal taux = (BigDecimal) d.get("taux_defaut");
+                BigDecimal montant = taux != null && taux.signum() > 0 ? MoneyUtils.pourcentage(salaireBase, taux) : MoneyUtils.nz((BigDecimal) d.get("montant_defaut"));
+                if (montant.signum() > 0) {
+                    lignes.add(ligne(rub, code, null, montant, taux != null && taux.signum() > 0 ? salaireBase : null, taux, dec));
+                }
+            }
         }
         for (Map<String, Object> i : jdbc.queryForList("SELECT * FROM indemnites_personnel WHERE employe_id = ? AND statut = 'APPROUVEE' AND deleted_at IS NULL "
                 + "AND (periode_paie_id = ? OR (periode_paie_id IS NULL AND date_attribution BETWEEN ? AND ?))", empId, periodeId, debut, fin)) {
@@ -197,7 +223,8 @@ public class MoteurPaieService {
                 brutCotisable = brutCotisable.add(l.montant());
             }
             if (l.imposable()) {
-                brutImposable = brutImposable.add(l.montant());
+                Object ti = rub.containsKey(l.code()) ? rub.get(l.code()).get("taux_imposable") : null;
+                brutImposable = brutImposable.add(ti == null ? l.montant() : MoneyUtils.pourcentage(l.montant(), new BigDecimal(String.valueOf(ti))));
             }
             if (l.code().startsWith("PRIME") || "HEURES_SUP".equals(l.code())) {
                 primes = primes.add(l.montant());
@@ -211,6 +238,21 @@ public class MoteurPaieService {
         for (Map<String, Object> t : jdbc.queryForList("SELECT * FROM taux_cotisations WHERE (entite_id = ? OR entite_id IS NULL) AND est_actif = TRUE AND deleted_at IS NULL "
                 + "AND date_debut <= ? AND (date_fin IS NULL OR date_fin >= ?)", entite, fin, debut)) {
             BigDecimal assiette = brutCotisable;
+            if (t.get("rubriques_exclues") != null) {
+                // assiette CEFORE-RUSI : brut moins les rubriques listées (ex. MFP : hors logement et allocations familiales)
+                java.util.Set<String> exclues = new java.util.HashSet<>();
+                for (String x : String.valueOf(t.get("rubriques_exclues")).split(",")) {
+                    if (!x.isBlank()) {
+                        exclues.add(x.trim().toUpperCase());
+                    }
+                }
+                assiette = BigDecimal.ZERO;
+                for (Ligne l : lignes) {
+                    if ("GAIN".equals(l.nature()) && !exclues.contains(l.code().toUpperCase())) {
+                        assiette = assiette.add(l.montant());
+                    }
+                }
+            }
             if (t.get("plafond") != null && ((BigDecimal) t.get("plafond")).signum() > 0) {
                 assiette = assiette.min((BigDecimal) t.get("plafond"));
             }
@@ -242,10 +284,20 @@ public class MoteurPaieService {
         // ---- autres retenues
         BigDecimal autres = BigDecimal.ZERO;
         List<Object[]> retenues = new ArrayList<>();
+        BigDecimal baseAvecAnal = BigDecimal.ZERO;
+        for (Ligne l : lignes) {
+            if ("SAL_BASE".equals(l.code()) || "ANAL".equals(l.code())) {
+                baseAvecAnal = baseAvecAnal.add(l.montant());
+            }
+        }
         for (Map<String, Object> r : jdbc.queryForList("SELECT * FROM retenues_personnel WHERE employe_id = ? AND statut = 'APPROUVEE' AND deleted_at IS NULL "
-                + "AND (periode_paie_id = ? OR (periode_paie_id IS NULL AND date_application BETWEEN ? AND ?))", empId, periodeId, debut, fin)) {
+                + "AND (periode_paie_id = ? OR (periode_paie_id IS NULL AND date_application BETWEEN ? AND ?) "
+                + "OR (COALESCE(est_recurrente, FALSE) = TRUE AND periode_paie_id IS NULL AND date_application <= ?))", empId, periodeId, debut, fin, fin)) {
             String code = codeRubrique(rub, lng(r.get("rubrique_id")));
-            BigDecimal m = (BigDecimal) r.get("montant");
+            BigDecimal tauxBase = (BigDecimal) r.get("taux_base");
+            BigDecimal m = tauxBase != null && tauxBase.signum() > 0
+                    ? MoneyUtils.arrondir(MoneyUtils.pourcentage(baseAvecAnal, tauxBase), dec) // ex. cotisation crédit 8 % du salaire de base avec ANAL
+                    : (BigDecimal) r.get("montant");
             lignes.add(new Ligne(lng(r.get("rubrique_id")), code, String.valueOf(r.get("libelle")), "RETENUE", null, null, m, ordre(rub, code, 160), false, false, compte(rub, code)));
             autres = autres.add(m);
             retenues.add(new Object[] {lng(r.get("rubrique_id")), null, null, "AUTRE", String.valueOf(r.get("libelle")), m});
@@ -356,7 +408,7 @@ public class MoteurPaieService {
                 + "AND (periode_paie_id = ? OR (periode_paie_id IS NULL AND date_attribution BETWEEN ? AND ?))", lotId, per.get("id"), per.get("date_debut"), per.get("date_fin"));
         jdbc.update("UPDATE indemnites_personnel SET statut = 'INTEGREE_PAIE' WHERE statut = 'APPROUVEE' AND employe_id IN (SELECT employe_id FROM bulletins_paie WHERE lot_paie_id = ?) "
                 + "AND (periode_paie_id = ? OR (periode_paie_id IS NULL AND date_attribution BETWEEN ? AND ?))", lotId, per.get("id"), per.get("date_debut"), per.get("date_fin"));
-        jdbc.update("UPDATE retenues_personnel SET statut = 'INTEGREE_PAIE' WHERE statut = 'APPROUVEE' AND employe_id IN (SELECT employe_id FROM bulletins_paie WHERE lot_paie_id = ?) "
+        jdbc.update("UPDATE retenues_personnel SET statut = 'INTEGREE_PAIE' WHERE statut = 'APPROUVEE' AND COALESCE(est_recurrente, FALSE) = FALSE AND employe_id IN (SELECT employe_id FROM bulletins_paie WHERE lot_paie_id = ?) "
                 + "AND (periode_paie_id = ? OR (periode_paie_id IS NULL AND date_application BETWEEN ? AND ?))", lotId, per.get("id"), per.get("date_debut"), per.get("date_fin"));
         jdbc.update("UPDATE heures_supplementaires SET statut = 'PAYEE' WHERE statut = 'APPROUVEE' AND employe_id IN (SELECT employe_id FROM bulletins_paie WHERE lot_paie_id = ?) "
                 + "AND date_travail BETWEEN ? AND ?", lotId, per.get("date_debut"), per.get("date_fin"));

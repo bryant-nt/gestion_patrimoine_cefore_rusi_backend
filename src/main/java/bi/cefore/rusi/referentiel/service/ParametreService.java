@@ -60,6 +60,22 @@ public class ParametreService {
         return compteParNumero(numero);
     }
 
+    /**
+     * Compte collectif d'un client ou fournisseur : celui choisi sur sa fiche (ex. 412, 402),
+     * sinon le compte du paramètre (COMPTE_CLIENT = 411, COMPTE_FOURNISSEUR = 401).
+     */
+    public Long compteTiers(Long entiteId, String code, Long tiersId) {
+        String table = "COMPTE_CLIENT".equals(code) ? "tiers_clients" : "COMPTE_FOURNISSEUR".equals(code) ? "tiers_fournisseurs" : null;
+        if (table != null && tiersId != null) {
+            List<Long> l = jdbc.queryForList("SELECT compte_collectif_id FROM " + table + " WHERE tiers_id = ? AND deleted_at IS NULL "
+                    + "AND compte_collectif_id IS NOT NULL LIMIT 1", Long.class, tiersId);
+            if (!l.isEmpty()) {
+                return l.get(0);
+            }
+        }
+        return compte(entiteId, code);
+    }
+
     public Long compteParNumero(String numero) {
         List<Long> ids = jdbc.queryForList("SELECT c.id FROM comptes_comptables c JOIN plans_comptables p ON p.id = c.plan_comptable_id "
                 + "WHERE c.numero_compte = ? AND c.deleted_at IS NULL AND p.est_actif = TRUE ORDER BY c.id LIMIT 1", Long.class, numero);

@@ -18,6 +18,12 @@ public class TiersFournisseur extends BaseEntity {
     @Column(name = "tiers_id", nullable = false)
     private Long tiersId;
 
+    @Column(name = "compte_collectif_id")
+    private Long compteCollectifId;
+
+    @Column(name = "compte_auxiliaire")
+    private String compteAuxiliaire;
+
     @Column(name = "numero_agrement")
     private String numeroAgrement;
 
@@ -79,5 +85,21 @@ public class TiersFournisseur extends BaseEntity {
 
     public void setStatutFournisseur(String statutFournisseur) {
         this.statutFournisseur = statutFournisseur;
+    }
+
+    public Long getCompteCollectifId() {
+        return compteCollectifId;
+    }
+
+    public void setCompteCollectifId(Long compteCollectifId) {
+        this.compteCollectifId = compteCollectifId;
+    }
+
+    public String getCompteAuxiliaire() {
+        return compteAuxiliaire;
+    }
+
+    public void setCompteAuxiliaire(String compteAuxiliaire) {
+        this.compteAuxiliaire = compteAuxiliaire;
     }
 }

@@ -18,6 +18,8 @@ public class AvantagePersonnelResponse {
     private String libelle;
     private String typeAvantage;
     private BigDecimal valeur;
+
+    private BigDecimal tauxBase;
     private Long deviseId;
     private LocalDate dateDebut;
     private LocalDate dateFin;
@@ -180,5 +182,13 @@ public class AvantagePersonnelResponse {
 
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
+    }
+
+    public BigDecimal getTauxBase() {
+        return tauxBase;
+    }
+
+    public void setTauxBase(BigDecimal tauxBase) {
+        this.tauxBase = tauxBase;
     }
 }

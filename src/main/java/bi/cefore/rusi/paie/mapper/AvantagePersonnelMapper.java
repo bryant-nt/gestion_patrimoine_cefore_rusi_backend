@@ -39,6 +39,9 @@ public class AvantagePersonnelMapper implements EntityMapper<AvantagePersonnel, 
         if (req.getValeur() != null) {
             e.setValeur(req.getValeur());
         }
+        if (req.getTauxBase() != null) {
+            e.setTauxBase(req.getTauxBase());
+        }
         if (req.getDeviseId() != null) {
             e.setDeviseId(req.getDeviseId());
         }
@@ -78,6 +81,7 @@ public class AvantagePersonnelMapper implements EntityMapper<AvantagePersonnel, 
         if (req.getValeur() != null) {
             e.setValeur(req.getValeur());
         }
+        e.setTauxBase(req.getTauxBase());
         e.setDeviseId(req.getDeviseId());
         if (req.getDateDebut() != null) {
             e.setDateDebut(req.getDateDebut());
@@ -102,6 +106,7 @@ public class AvantagePersonnelMapper implements EntityMapper<AvantagePersonnel, 
         r.setLibelle(e.getLibelle());
         r.setTypeAvantage(e.getTypeAvantage());
         r.setValeur(e.getValeur());
+        r.setTauxBase(e.getTauxBase());
         r.setDeviseId(e.getDeviseId());
         r.setDateDebut(e.getDateDebut());
         r.setDateFin(e.getDateFin());

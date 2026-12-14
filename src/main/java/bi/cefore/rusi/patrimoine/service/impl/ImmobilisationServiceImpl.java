@@ -11,6 +11,7 @@ import bi.cefore.rusi.shared.crud.AbstractCrudService;
 import bi.cefore.rusi.shared.crud.CrudSupport;
 import bi.cefore.rusi.shared.crud.FieldType;
 import bi.cefore.rusi.shared.crud.ResourceDescriptor;
+import bi.cefore.rusi.referentiel.service.CodeAnalytiqueService;
 import org.springframework.stereotype.Service;
 
 /**
@@ -55,7 +56,21 @@ public class ImmobilisationServiceImpl extends AbstractCrudService<Immobilisatio
             .statutsVerrouilles("COMPTABILISEE", "EXTOURNEE", "ARCHIVEE", "VALIDE", "VALIDEE", "APPROUVE", "APPROUVEE", "PAYE", "PAYEE", "EXECUTE", "EXECUTEE", "CONFIRME", "CONFIRMEE", "CLOTURE", "CLOTUREE", "SIGNE", "SIGNEE", "COMPTABILISE", "RAPPROCHE", "TERMINE", "TERMINEE", "SOLDE", "SOLDEE", "DECLARE", "DECLAREE", "DEPOSEE", "RECEPTIONNEE", "FERMEE")
             .build();
 
-    public ImmobilisationServiceImpl(ImmobilisationRepository repository, ImmobilisationMapper mapper, CrudSupport support) {
+    private final CodeAnalytiqueService codes;
+
+    public ImmobilisationServiceImpl(ImmobilisationRepository repository, ImmobilisationMapper mapper, CrudSupport support, CodeAnalytiqueService codes) {
         super(repository, mapper, support, DESCRIPTOR);
+        this.codes = codes;
+    }
+
+    /** Code analytique d'inventaire [Catégorie]-[Sous-catégorie]-[N°] attribué selon la catégorie (ex. MAT-INF-001). */
+    @Override
+    protected void beforeCreate(Immobilisation e, ImmobilisationRequest req) {
+        e.setNumeroInventaire(codes.pourImmobilisation(e.getEntiteId(), null, e.getCategorieImmobilisationId(), e.getNumeroInventaire()));
+    }
+
+    @Override
+    protected void beforeUpdate(Immobilisation e, ImmobilisationRequest req) {
+        e.setNumeroInventaire(codes.pourImmobilisation(e.getEntiteId(), e.getId(), e.getCategorieImmobilisationId(), e.getNumeroInventaire()));
     }
 }

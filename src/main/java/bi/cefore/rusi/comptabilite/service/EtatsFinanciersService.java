@@ -30,18 +30,17 @@ public class EtatsFinanciersService {
     }
 
     private static final Rubrique[] PRODUITS_EXPLOITATION = {
-        new Rubrique("TA", "Ventes et prestations de services", new String[] {"70"}),
-        new Rubrique("TB", "Subventions d'exploitation", new String[] {"71"}),
-        new Rubrique("TC", "Production immobilisée", new String[] {"72"}),
-        new Rubrique("TD", "Autres produits", new String[] {"75"}),
-        new Rubrique("TE", "Reprises et transferts", new String[] {"78", "79"})};
+        new Rubrique("TA", "Ventes et prestations de services", new String[] {"70", "71"}),
+        new Rubrique("TB", "Subventions d'exploitation", new String[] {"76"}),
+        new Rubrique("TC", "Production stockée et immobilisée", new String[] {"72", "73"}),
+        new Rubrique("TD", "Autres produits", new String[] {"74", "75"}),
+        new Rubrique("TE", "Reprises sur dépréciations et provisions", new String[] {"78", "79"})};
     private static final Rubrique[] CHARGES_EXPLOITATION = {
-        new Rubrique("RA", "Achats et variations de stocks", new String[] {"60"}),
-        new Rubrique("RB", "Transports", new String[] {"61"}),
-        new Rubrique("RC", "Services extérieurs", new String[] {"62", "63"}),
-        new Rubrique("RD", "Impôts et taxes", new String[] {"64"}),
-        new Rubrique("RE", "Autres charges", new String[] {"65"}),
-        new Rubrique("RF", "Charges de personnel", new String[] {"66"}),
+        new Rubrique("RA", "Achats et variations de stocks", new String[] {"60", "61"}),
+        new Rubrique("RB", "Services extérieurs", new String[] {"62", "63"}),
+        new Rubrique("RC", "Autres charges", new String[] {"64"}),
+        new Rubrique("RD", "Impôts et taxes", new String[] {"66"}),
+        new Rubrique("RF", "Charges de personnel", new String[] {"65"}),
         new Rubrique("RG", "Dotations aux amortissements et provisions", new String[] {"68"})};
     private static final Rubrique[] PRODUITS_FINANCIERS = {new Rubrique("TF", "Revenus financiers", new String[] {"77"})};
     private static final Rubrique[] CHARGES_FINANCIERES = {new Rubrique("RH", "Frais financiers", new String[] {"67"})};
@@ -103,6 +102,7 @@ public class EtatsFinanciersService {
             Map<String, Object> l = new LinkedHashMap<>();
             l.put("code", r.code());
             l.put("libelle", r.libelle());
+            l.put("racines", String.join(", ", r.racines()));
             l.put("montant", m);
             l.put("montantN1", m1);
             lignes.add(l);
@@ -131,9 +131,9 @@ public class EtatsFinanciersService {
             }
         }
         List<Map<String, Object>> actif = new ArrayList<>();
-        actif.add(immo("Immobilisations incorporelles", parCompte, new String[] {"21"}, new String[] {"281"}));
-        actif.add(immo("Immobilisations corporelles", parCompte, new String[] {"20", "22", "23", "24", "25"}, new String[] {"282", "283", "284", "285"}));
-        actif.add(immo("Immobilisations financières", parCompte, new String[] {"26", "27"}, new String[] {"29"}));
+        actif.add(immo("Immobilisations incorporelles", parCompte, new String[] {"20"}, new String[] {"280"}));
+        actif.add(immo("Immobilisations corporelles", parCompte, new String[] {"21", "22", "23", "24"}, new String[] {"281", "282", "283", "284", "289"}));
+        actif.add(immo("Immobilisations financières", parCompte, new String[] {"25", "26", "27"}, new String[] {"29"}));
         actif.add(ligne("Stocks et en-cours", sommeSens(parCompte, new String[] {"3"}, true).subtract(sommeNeg(parCompte, new String[] {"39"}))));
         actif.add(ligne("Fournisseurs débiteurs, avances versées", sommeSens(parCompte, new String[] {"40"}, true)));
         actif.add(ligne("Clients et comptes rattachés", sommeSens(parCompte, new String[] {"41"}, true)));
@@ -141,12 +141,12 @@ public class EtatsFinanciersService {
         actif.add(ligne("Trésorerie — actif", sommeSens(parCompte, new String[] {"5"}, true)));
         List<Map<String, Object>> passif = new ArrayList<>();
         passif.add(ligne("Capital et dotations", somme(parCompte, new String[] {"10"}).negate()));
-        passif.add(ligne("Report à nouveau", somme(parCompte, new String[] {"11"}).negate()));
-        passif.add(ligne("Résultat net des exercices antérieurs non affecté", somme(parCompte, new String[] {"12"}).negate()));
+        passif.add(ligne("Réserves", somme(parCompte, new String[] {"11"}).negate()));
+        passif.add(ligne("Report à nouveau et résultats antérieurs", somme(parCompte, new String[] {"12"}).negate()));
         passif.add(ligne("Résultat net de l'exercice", resultat));
         passif.add(ligne("Subventions d'investissement", somme(parCompte, new String[] {"13", "14"}).negate()));
-        passif.add(ligne("Provisions", somme(parCompte, new String[] {"15", "19"}).negate()));
-        passif.add(ligne("Emprunts et dettes financières", somme(parCompte, new String[] {"16", "17", "18"}).negate()));
+        passif.add(ligne("Provisions et comptes de liaison", somme(parCompte, new String[] {"15", "18", "19"}).negate()));
+        passif.add(ligne("Emprunts et dettes financières", somme(parCompte, new String[] {"16", "17"}).negate()));
         passif.add(ligne("Fournisseurs", sommeSens(parCompte, new String[] {"40"}, false)));
         passif.add(ligne("Clients créditeurs, avances reçues", sommeSens(parCompte, new String[] {"41"}, false)));
         passif.add(ligne("Dettes fiscales et sociales", sommeSens(parCompte, new String[] {"42", "43", "44"}, false)));

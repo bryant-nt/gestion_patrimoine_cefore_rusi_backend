@@ -42,6 +42,9 @@ public class TauxCotisationMapper implements EntityMapper<TauxCotisation, TauxCo
         if (req.getPlafond() != null) {
             e.setPlafond(req.getPlafond());
         }
+        if (req.getRubriquesExclues() != null) {
+            e.setRubriquesExclues(req.getRubriquesExclues());
+        }
         if (req.getDateDebut() != null) {
             e.setDateDebut(req.getDateDebut());
         }
@@ -72,6 +75,7 @@ public class TauxCotisationMapper implements EntityMapper<TauxCotisation, TauxCo
         }
         e.setBaseCalcul(req.getBaseCalcul());
         e.setPlafond(req.getPlafond());
+        e.setRubriquesExclues(req.getRubriquesExclues());
         if (req.getDateDebut() != null) {
             e.setDateDebut(req.getDateDebut());
         }
@@ -93,6 +97,7 @@ public class TauxCotisationMapper implements EntityMapper<TauxCotisation, TauxCo
         r.setTauxPatronal(e.getTauxPatronal());
         r.setBaseCalcul(e.getBaseCalcul());
         r.setPlafond(e.getPlafond());
+        r.setRubriquesExclues(e.getRubriquesExclues());
         r.setDateDebut(e.getDateDebut());
         r.setDateFin(e.getDateFin());
         r.setEstActif(e.getEstActif());

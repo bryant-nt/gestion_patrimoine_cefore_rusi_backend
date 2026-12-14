@@ -50,10 +50,12 @@ public class ComptabilisationService {
     private final AuditService audit;
     private final RequestContext ctx;
     private final DataScopeService scope;
+    private final bi.cefore.rusi.tresorerie.service.AlimentationTresorerieService tresorerie;
 
     public ComptabilisationService(PieceComptableRepository pieces, LignePieceRepository lignes, OperationExtourneRepository extournes,
                                    JdbcTemplate jdbc, GenerateurNumeroService numeros, ParametreService parametres, AuditService audit,
-                                   RequestContext ctx, DataScopeService scope) {
+                                   RequestContext ctx, DataScopeService scope, bi.cefore.rusi.tresorerie.service.AlimentationTresorerieService tresorerie) {
+        this.tresorerie = tresorerie;
         this.pieces = pieces;
         this.lignes = lignes;
         this.extournes = extournes;
@@ -252,6 +254,8 @@ public class ComptabilisationService {
         p.setStatut(StatutPieceComptable.COMPTABILISEE.name());
         PieceComptable saved = pieces.save(p);
         historiser(saved, "COMPTABILISATION", null);
+        // la trésorerie suit la comptabilité : lignes sur 56x (banques) et 57x (caisses) → mouvements de trésorerie
+        tresorerie.apresComptabilisation(saved.getId(), saved.getNumeroPiece());
         return saved;
     }
 

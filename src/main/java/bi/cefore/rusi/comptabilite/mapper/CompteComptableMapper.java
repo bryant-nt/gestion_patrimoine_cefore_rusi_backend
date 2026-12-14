@@ -1,4 +1,3 @@
-// @generated par l'outil de génération CEFORE-RUSI à partir du dictionnaire de données — ne pas modifier à la main
 package bi.cefore.rusi.comptabilite.mapper;
 
 import bi.cefore.rusi.comptabilite.dto.request.CompteComptableRequest;
@@ -123,8 +122,6 @@ public class CompteComptableMapper implements EntityMapper<CompteComptable, Comp
 
     @Override
     public void applyDefaults(CompteComptable e, AutoFillContext ctx) {
-        if (e.getNumeroCompte() == null || e.getNumeroCompte().isBlank()) {
-            e.setNumeroCompte(ctx.prochainNumero("comptes_comptables"));
-        }
+        // Le numéro de compte est saisi, jamais généré.
     }
 }

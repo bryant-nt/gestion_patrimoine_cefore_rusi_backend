@@ -42,6 +42,9 @@ public class RubriquePaieMapper implements EntityMapper<RubriquePaie, RubriquePa
         if (req.getEstImposable() != null) {
             e.setEstImposable(req.getEstImposable());
         }
+        if (req.getTauxImposable() != null) {
+            e.setTauxImposable(req.getTauxImposable());
+        }
         if (req.getEstCotisable() != null) {
             e.setEstCotisable(req.getEstCotisable());
         }
@@ -86,6 +89,7 @@ public class RubriquePaieMapper implements EntityMapper<RubriquePaie, RubriquePa
         if (req.getEstImposable() != null) {
             e.setEstImposable(req.getEstImposable());
         }
+        e.setTauxImposable(req.getTauxImposable());
         if (req.getEstCotisable() != null) {
             e.setEstCotisable(req.getEstCotisable());
         }
@@ -119,6 +123,7 @@ public class RubriquePaieMapper implements EntityMapper<RubriquePaie, RubriquePa
         r.setNature(e.getNature());
         r.setFormuleCalcul(e.getFormuleCalcul());
         r.setEstImposable(e.getEstImposable());
+        r.setTauxImposable(e.getTauxImposable());
         r.setEstCotisable(e.getEstCotisable());
         r.setEntreDansBrut(e.getEntreDansBrut());
         r.setEntreDansNet(e.getEntreDansNet());

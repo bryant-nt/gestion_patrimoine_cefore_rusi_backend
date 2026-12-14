@@ -91,6 +91,7 @@ public class TiersMapper implements EntityMapper<Tiers, TiersRequest, TiersRespo
     public TiersResponse toResponse(Tiers e) {
         TiersResponse r = new TiersResponse();
         r.setId(e.getId());
+        r.setComptesAuxiliaires(e.getComptesAuxiliaires());
         r.setCode(e.getCode());
         r.setTypeTiers(e.getTypeTiers());
         r.setNature(e.getNature());
@@ -115,7 +116,9 @@ public class TiersMapper implements EntityMapper<Tiers, TiersRequest, TiersRespo
 
     @Override
     public OptionResponse toOption(Tiers e) {
-        return new OptionResponse(e.getId(), e.getCode(), e.getNom());
+        String nom = e.getDenomination() != null && !e.getDenomination().isBlank() ? e.getDenomination()
+                : (e.getNom() + (e.getPrenom() != null ? " " + e.getPrenom() : ""));
+        return new OptionResponse(e.getId(), e.getComptesAuxiliaires() != null ? e.getComptesAuxiliaires() : e.getCode(), nom);
     }
 
     @Override

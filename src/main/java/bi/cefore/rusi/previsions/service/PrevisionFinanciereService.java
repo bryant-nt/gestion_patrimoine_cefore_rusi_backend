@@ -134,10 +134,10 @@ public class PrevisionFinanciereService {
         String lib = "Échéance " + e.get("numero_echeance") + " emprunt " + e.get("reference_emprunt");
         List<LigneGeneree> l = new ArrayList<>();
         if (capital.signum() > 0) {
-            l.add(LigneGeneree.debit(parametres.compteParNumero("162"), tiers, lib + " — capital", capital));
+            l.add(LigneGeneree.debit(parametres.compteParNumero("163"), tiers, lib + " — capital", capital));
         }
         if (interets.add(frais).signum() > 0) {
-            l.add(LigneGeneree.debit(parametres.compteParNumero("671"), null, lib + " — intérêts et frais", interets.add(frais)));
+            l.add(LigneGeneree.debit(parametres.compteParNumero("673"), null, lib + " — intérêts et frais", interets.add(frais)));
         }
         l.add(LigneGeneree.credit(tr.compteComptableId(), null, lib, total));
         PieceComptable p = compta.genererSurJournal(entite, tr.journalId(), date, lib, "REMBOURSEMENT_EMPRUNT", "previsions", "emprunts_echeances", echeanceId, l);

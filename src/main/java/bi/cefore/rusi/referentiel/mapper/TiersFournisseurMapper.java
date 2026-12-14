@@ -21,6 +21,9 @@ public class TiersFournisseurMapper implements EntityMapper<TiersFournisseur, Ti
         if (req.getTiersId() != null) {
             e.setTiersId(req.getTiersId());
         }
+        if (req.getCompteCollectifId() != null) {
+            e.setCompteCollectifId(req.getCompteCollectifId());
+        }
         if (req.getNumeroAgrement() != null) {
             e.setNumeroAgrement(req.getNumeroAgrement());
         }
@@ -44,6 +47,9 @@ public class TiersFournisseurMapper implements EntityMapper<TiersFournisseur, Ti
         if (req.getTiersId() != null) {
             e.setTiersId(req.getTiersId());
         }
+        if (req.getCompteCollectifId() != null) {
+            e.setCompteCollectifId(req.getCompteCollectifId());
+        }
         e.setNumeroAgrement(req.getNumeroAgrement());
         e.setDomaineActivite(req.getDomaineActivite());
         if (req.getDelaiPaiementJours() != null) {
@@ -60,6 +66,8 @@ public class TiersFournisseurMapper implements EntityMapper<TiersFournisseur, Ti
         TiersFournisseurResponse r = new TiersFournisseurResponse();
         r.setId(e.getId());
         r.setTiersId(e.getTiersId());
+        r.setCompteCollectifId(e.getCompteCollectifId());
+        r.setCompteAuxiliaire(e.getCompteAuxiliaire());
         r.setNumeroAgrement(e.getNumeroAgrement());
         r.setDomaineActivite(e.getDomaineActivite());
         r.setDelaiPaiementJours(e.getDelaiPaiementJours());

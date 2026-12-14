@@ -11,6 +11,8 @@ public class TiersFournisseurResponse {
 
     private Long id;
     private Long tiersId;
+    private Long compteCollectifId;
+    private String compteAuxiliaire;
     private String numeroAgrement;
     private String domaineActivite;
     private Integer delaiPaiementJours;
@@ -125,5 +127,21 @@ public class TiersFournisseurResponse {
 
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
+    }
+
+    public Long getCompteCollectifId() {
+        return compteCollectifId;
+    }
+
+    public void setCompteCollectifId(Long compteCollectifId) {
+        this.compteCollectifId = compteCollectifId;
+    }
+
+    public String getCompteAuxiliaire() {
+        return compteAuxiliaire;
+    }
+
+    public void setCompteAuxiliaire(String compteAuxiliaire) {
+        this.compteAuxiliaire = compteAuxiliaire;
     }
 }

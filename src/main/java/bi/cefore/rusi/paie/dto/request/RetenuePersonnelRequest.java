@@ -33,6 +33,10 @@ public class RetenuePersonnelRequest {
     @DecimalMin(value = "0", message = "Le montant doit être positif")
     private BigDecimal montant;
 
+    private BigDecimal tauxBase;
+
+    private Boolean estRecurrente;
+
     private Long deviseId;
 
     private LocalDate dateApplication;
@@ -141,5 +145,21 @@ public class RetenuePersonnelRequest {
 
     public void setValidePar(Long validePar) {
         this.validePar = validePar;
+    }
+
+    public BigDecimal getTauxBase() {
+        return tauxBase;
+    }
+
+    public void setTauxBase(BigDecimal tauxBase) {
+        this.tauxBase = tauxBase;
+    }
+
+    public Boolean getEstRecurrente() {
+        return estRecurrente;
+    }
+
+    public void setEstRecurrente(Boolean estRecurrente) {
+        this.estRecurrente = estRecurrente;
     }
 }

@@ -37,6 +37,9 @@ public class AvantagePersonnel extends BaseEntity {
     @Column(name = "valeur", nullable = false)
     private BigDecimal valeur;
 
+    @Column(name = "taux_base")
+    private BigDecimal tauxBase;
+
     @Column(name = "devise_id")
     private Long deviseId;
 
@@ -146,5 +149,13 @@ public class AvantagePersonnel extends BaseEntity {
 
     public void setStatut(String statut) {
         this.statut = statut;
+    }
+
+    public BigDecimal getTauxBase() {
+        return tauxBase;
+    }
+
+    public void setTauxBase(BigDecimal tauxBase) {
+        this.tauxBase = tauxBase;
     }
 }

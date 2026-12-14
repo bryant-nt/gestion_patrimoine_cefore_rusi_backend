@@ -28,6 +28,8 @@ public class RetenuePersonnelServiceImpl extends AbstractCrudService<RetenuePers
             .field("periodePaieId", FieldType.LONG)
             .field("libelle", FieldType.STRING)
             .field("montant", FieldType.DECIMAL)
+            .field("tauxBase", FieldType.DECIMAL)
+            .field("estRecurrente", FieldType.BOOLEAN)
             .field("deviseId", FieldType.LONG)
             .field("dateApplication", FieldType.DATE)
             .field("motif", FieldType.STRING)

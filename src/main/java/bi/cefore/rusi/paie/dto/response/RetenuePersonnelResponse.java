@@ -17,6 +17,10 @@ public class RetenuePersonnelResponse {
     private Long periodePaieId;
     private String libelle;
     private BigDecimal montant;
+
+    private BigDecimal tauxBase;
+
+    private Boolean estRecurrente;
     private Long deviseId;
     private LocalDate dateApplication;
     private String motif;
@@ -180,5 +184,21 @@ public class RetenuePersonnelResponse {
 
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
+    }
+
+    public BigDecimal getTauxBase() {
+        return tauxBase;
+    }
+
+    public void setTauxBase(BigDecimal tauxBase) {
+        this.tauxBase = tauxBase;
+    }
+
+    public Boolean getEstRecurrente() {
+        return estRecurrente;
+    }
+
+    public void setEstRecurrente(Boolean estRecurrente) {
+        this.estRecurrente = estRecurrente;
     }
 }

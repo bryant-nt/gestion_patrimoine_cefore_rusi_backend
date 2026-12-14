@@ -1,4 +1,3 @@
-// @generated par l'outil de génération CEFORE-RUSI à partir du dictionnaire de données — ne pas modifier à la main
 package bi.cefore.rusi.referentiel.service.impl;
 
 import bi.cefore.rusi.referentiel.dto.request.TiersBancaireRequest;
@@ -11,6 +10,8 @@ import bi.cefore.rusi.shared.crud.AbstractCrudService;
 import bi.cefore.rusi.shared.crud.CrudSupport;
 import bi.cefore.rusi.shared.crud.FieldType;
 import bi.cefore.rusi.shared.crud.ResourceDescriptor;
+import bi.cefore.rusi.shared.exception.BusinessException;
+import bi.cefore.rusi.shared.util.MasqueUtils;
 import org.springframework.stereotype.Service;
 
 /**
@@ -37,5 +38,28 @@ public class TiersBancaireServiceImpl extends AbstractCrudService<TiersBancaire,
 
     public TiersBancaireServiceImpl(TiersBancaireRepository repository, TiersBancaireMapper mapper, CrudSupport support) {
         super(repository, mapper, support, DESCRIPTOR);
+    }
+
+    @Override
+    protected void beforeCreate(TiersBancaire entity, TiersBancaireRequest request) {
+        preparer(entity);
+    }
+
+    @Override
+    protected void beforeUpdate(TiersBancaire entity, TiersBancaireRequest request) {
+        preparer(entity);
+    }
+
+    /** Tiers et numéro obligatoires ; le numéro masqué (••••1234) est calculé, jamais saisi. */
+    private void preparer(TiersBancaire e) {
+        if (e.getTiersId() == null) {
+            throw new BusinessException("TIERS_BANCAIRE", "Le tiers titulaire du compte est obligatoire.");
+        }
+        String numero = e.getNumeroCompte() == null ? "" : e.getNumeroCompte().replaceAll("\\s", "");
+        if (numero.isEmpty()) {
+            throw new BusinessException("TIERS_BANCAIRE", "Le numéro de compte est obligatoire.");
+        }
+        e.setNumeroCompte(numero);
+        e.setNumeroMasque(MasqueUtils.masquer(numero));
     }
 }

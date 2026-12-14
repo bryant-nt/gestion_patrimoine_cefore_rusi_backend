@@ -14,6 +14,8 @@ public class TiersFournisseurRequest {
     @NotNull(message = "Tiers est obligatoire")
     private Long tiersId;
 
+    private Long compteCollectifId;
+
     @Size(max = 100)
     private String numeroAgrement;
 
@@ -73,5 +75,13 @@ public class TiersFournisseurRequest {
 
     public void setStatutFournisseur(String statutFournisseur) {
         this.statutFournisseur = statutFournisseur;
+    }
+
+    public Long getCompteCollectifId() {
+        return compteCollectifId;
+    }
+
+    public void setCompteCollectifId(Long compteCollectifId) {
+        this.compteCollectifId = compteCollectifId;
     }
 }

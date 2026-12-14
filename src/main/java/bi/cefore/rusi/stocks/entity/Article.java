@@ -24,6 +24,9 @@ public class Article extends BaseEntity {
     @Column(name = "code", nullable = false)
     private String code;
 
+    @Column(name = "code_analytique")
+    private String codeAnalytique;
+
     @Column(name = "designation", nullable = false)
     private String designation;
 
@@ -244,5 +247,13 @@ public class Article extends BaseEntity {
 
     public void setEstActif(Boolean estActif) {
         this.estActif = estActif;
+    }
+
+    public String getCodeAnalytique() {
+        return codeAnalytique;
+    }
+
+    public void setCodeAnalytique(String codeAnalytique) {
+        this.codeAnalytique = codeAnalytique;
     }
 }

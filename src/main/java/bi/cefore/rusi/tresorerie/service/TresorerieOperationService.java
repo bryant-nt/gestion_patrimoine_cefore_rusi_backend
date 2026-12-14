@@ -115,7 +115,7 @@ public class TresorerieOperationService {
         }
         Long tiers = lng(o.get("tiers_beneficiaire_id"));
         String lib = "Paiement " + o.get("numero_ordre") + " — " + o.get("objet");
-        Long fournisseur = parametres.compte(entite, "COMPTE_FOURNISSEUR");
+        Long fournisseur = parametres.compteTiers(entite, "COMPTE_FOURNISSEUR", tiers);
         PieceComptable p = compta.genererSurJournal(entite, t.journalId(), date, lib, "PAIEMENT", "tresorerie", "ordres_paiement", ordreId,
                 List.of(LigneGeneree.debit(fournisseur, tiers, lib, montant), LigneGeneree.credit(t.compteComptableId(), null, lib, montant)));
         String numero = numeros.prochainNumero(entite, "paiements");
@@ -306,7 +306,13 @@ public class TresorerieOperationService {
                 + "WHERE cb.entite_id = ? AND cb.deleted_at IS NULL ORDER BY cb.code", entite)) {
             BigDecimal s = soldeBanque(lng(cb.get("id")));
             cb.put("solde", s);
-            total = total.add(s);
+            BigDecimal enBase = enDeviseDeBase(s, (String) cb.get("devise"));
+            cb.put("soldeDeviseBase", enBase);
+            if (enBase != null) {
+                total = total.add(enBase);
+            } else {
+                cb.put("horsTotal", true);
+            }
             banques.add(cb);
         }
         List<Map<String, Object>> caisses = new ArrayList<>();
@@ -316,13 +322,23 @@ public class TresorerieOperationService {
                 + "FROM caisses c LEFT JOIN devises d ON d.id = c.devise_id WHERE (c.entite_id = ? OR c.entite_id IS NULL) AND c.deleted_at IS NULL ORDER BY c.code", entite)) {
             BigDecimal s = soldeCaisse(lng(c.get("id")));
             c.put("solde", s);
-            total = total.add(s);
+            BigDecimal enBase = enDeviseDeBase(s, (String) c.get("devise"));
+            c.put("soldeDeviseBase", enBase);
+            if (enBase != null) {
+                total = total.add(enBase);
+            } else {
+                c.put("horsTotal", true);
+            }
             caisses.add(c);
         }
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("banques", banques);
         r.put("caisses", caisses);
         r.put("total", total);
+        // un compte comptable partagé par plusieurs comptes bancaires empêche de savoir quelle banque a bougé
+        r.put("comptesPartages", jdbc.queryForList("SELECT c.numero_compte, GROUP_CONCAT(cb.code ORDER BY cb.code SEPARATOR ', ') AS comptes "
+                + "FROM comptes_bancaires cb JOIN comptes_comptables c ON c.id = cb.compte_comptable_id WHERE cb.entite_id = ? AND cb.deleted_at IS NULL "
+                + "GROUP BY c.numero_compte HAVING COUNT(*) > 1", entite));
         r.put("ordresAPayer", jdbc.queryForMap("SELECT COUNT(*) AS nombre, COALESCE(SUM(montant),0) AS montant FROM ordres_paiement WHERE entite_id = ? "
                 + "AND statut IN ('BROUILLON','AUTORISE') AND deleted_at IS NULL", entite));
         r.put("fluxParMois", jdbc.queryForList("SELECT DATE_FORMAT(date_mouvement, '%Y-%m') AS mois, "
@@ -330,6 +346,30 @@ public class TresorerieOperationService {
                 + "FROM mouvements_tresorerie WHERE entite_id = ? AND statut <> 'ANNULE' AND deleted_at IS NULL AND date_mouvement >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH) "
                 + "GROUP BY DATE_FORMAT(date_mouvement, '%Y-%m') ORDER BY mois", entite));
         return r;
+    }
+
+    /**
+     * Convertit un solde dans la devise de base (BIF) avec le dernier taux de change saisi.
+     * Renvoie null s'il n'existe aucun taux : le solde est alors affiché sans être additionné au total.
+     */
+    private BigDecimal enDeviseDeBase(BigDecimal montant, String devise) {
+        List<String> base = jdbc.queryForList("SELECT code FROM devises WHERE est_devise_base = TRUE AND deleted_at IS NULL LIMIT 1", String.class);
+        if (devise == null || base.isEmpty() || base.get(0).equalsIgnoreCase(devise)) {
+            return montant;
+        }
+        List<BigDecimal> direct = jdbc.queryForList("SELECT t.taux FROM taux_change t JOIN devises s ON s.id = t.devise_source_id "
+                + "JOIN devises c ON c.id = t.devise_cible_id WHERE s.code = ? AND c.code = ? AND t.deleted_at IS NULL AND t.date_application <= CURDATE() "
+                + "ORDER BY t.date_application DESC LIMIT 1", BigDecimal.class, devise, base.get(0));
+        if (!direct.isEmpty() && direct.get(0) != null && direct.get(0).signum() > 0) {
+            return montant.multiply(direct.get(0)).setScale(2, java.math.RoundingMode.HALF_UP);
+        }
+        List<BigDecimal> inverse = jdbc.queryForList("SELECT t.taux FROM taux_change t JOIN devises s ON s.id = t.devise_source_id "
+                + "JOIN devises c ON c.id = t.devise_cible_id WHERE s.code = ? AND c.code = ? AND t.deleted_at IS NULL AND t.date_application <= CURDATE() "
+                + "ORDER BY t.date_application DESC LIMIT 1", BigDecimal.class, base.get(0), devise);
+        if (!inverse.isEmpty() && inverse.get(0) != null && inverse.get(0).signum() > 0) {
+            return montant.divide(inverse.get(0), 2, java.math.RoundingMode.HALF_UP);
+        }
+        return null;
     }
 
     public BigDecimal soldeBanque(Long compteBancaireId) {
@@ -388,7 +428,7 @@ public class TresorerieOperationService {
             }
             Long compte = lng(cb.get("compte_comptable_id"));
             if (compte == null) {
-                compte = parametres.compteParNumero("5211");
+                compte = parametres.compteParNumero("5611");
             }
             Long journal = lng(cb.get("journal_comptable_id"));
             if (journal == null) {

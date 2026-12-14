@@ -18,6 +18,12 @@ public class TiersClient extends BaseEntity {
     @Column(name = "tiers_id", nullable = false)
     private Long tiersId;
 
+    @Column(name = "compte_collectif_id")
+    private Long compteCollectifId;
+
+    @Column(name = "compte_auxiliaire")
+    private String compteAuxiliaire;
+
     @Column(name = "code_client")
     private String codeClient;
 
@@ -79,5 +85,21 @@ public class TiersClient extends BaseEntity {
 
     public void setStatutClient(String statutClient) {
         this.statutClient = statutClient;
+    }
+
+    public Long getCompteCollectifId() {
+        return compteCollectifId;
+    }
+
+    public void setCompteCollectifId(Long compteCollectifId) {
+        this.compteCollectifId = compteCollectifId;
+    }
+
+    public String getCompteAuxiliaire() {
+        return compteAuxiliaire;
+    }
+
+    public void setCompteAuxiliaire(String compteAuxiliaire) {
+        this.compteAuxiliaire = compteAuxiliaire;
     }
 }

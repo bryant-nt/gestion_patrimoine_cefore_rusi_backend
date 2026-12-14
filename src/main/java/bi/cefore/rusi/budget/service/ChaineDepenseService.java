@@ -133,6 +133,7 @@ public class ChaineDepenseService {
             throw new BusinessException("BUDGET_NON_APPROUVE", "Le budget « " + b.getLibelle() + " » n'est pas approuvé : engagement impossible.");
         }
         verifierExerciceOuvert(e.getExerciceBudgetaireId());
+        verifierTrimestreOuvert(e.getExerciceBudgetaireId(), e.getDateEngagement(), "l'engagement");
         BigDecimal dispo = dotation(l).subtract(MoneyUtils.nz(l.getMontantEngage()));
         if (e.getMontantEngage().compareTo(dispo) > 0 && parametres.booleen(e.getEntiteId(), "CONTROLE_BUDGETAIRE_BLOQUANT", true)) {
             throw new BusinessException("CREDIT_INSUFFISANT", "Crédit insuffisant sur la ligne " + l.getCode() + " : disponible "
@@ -175,6 +176,7 @@ public class ChaineDepenseService {
         LiquidationBudgetaire q = liquidations.findById(id).orElseThrow(() -> new ResourceNotFoundException("liquidations_budgetaires", id));
         scope.verifierEntite(q.getEntiteId());
         statut(q.getStatut(), "BROUILLON", "SOUMISE");
+        verifierTrimestreOuvert(q.getExerciceBudgetaireId(), q.getDateLiquidation(), "la liquidation");
         EngagementBudgetaire e = engagements.findById(q.getEngagementId()).orElseThrow(() -> new ResourceNotFoundException("engagements_budgetaires", q.getEngagementId()));
         if (!"VALIDE".equals(e.getStatut())) {
             throw new BusinessException("ENGAGEMENT", "L'engagement " + e.getNumeroEngagement() + " n'est pas validé.");
@@ -193,7 +195,7 @@ public class ChaineDepenseService {
         l.setMontantLiquide(MoneyUtils.nz(l.getMontantLiquide()).add(q.getMontantLiquide()));
         lignes.save(l);
         Long compteCharge = compteCharge(l, q.getEntiteId());
-        Long fournisseur = parametres.compte(q.getEntiteId(), "COMPTE_FOURNISSEUR");
+        Long fournisseur = parametres.compteTiers(q.getEntiteId(), "COMPTE_FOURNISSEUR", tiers);
         String lib = "Liquidation " + q.getNumeroLiquidation() + " — " + q.getObjet();
         PieceComptable p = compta.generer(q.getEntiteId(), "JOURNAL_ACHAT", q.getDateLiquidation(), lib, "ACHAT", "budget", "liquidations_budgetaires",
                 q.getId(), List.of(LigneGeneree.debit(compteCharge, null, lib, q.getMontantLiquide()).avecProjet(e.getProjetId()),
@@ -242,6 +244,7 @@ public class ChaineDepenseService {
         OrdonnancementBudgetaire o = ordonnancements.findById(id).orElseThrow(() -> new ResourceNotFoundException("ordonnancements_budgetaires", id));
         scope.verifierEntite(o.getEntiteId());
         statut(o.getStatut(), "BROUILLON", "SOUMIS");
+        verifierTrimestreOuvert(o.getExerciceBudgetaireId(), o.getDateOrdonnancement(), "l'ordonnancement");
         LiquidationBudgetaire q = liquidations.findById(o.getLiquidationId())
                 .orElseThrow(() -> new ResourceNotFoundException("liquidations_budgetaires", o.getLiquidationId()));
         if (!"VALIDEE".equals(q.getStatut())) {
@@ -459,6 +462,19 @@ public class ChaineDepenseService {
         String st = jdbc.queryForObject("SELECT statut FROM exercices_budgetaires WHERE id = ?", String.class, exerciceBudgetaireId);
         if (!"OUVERT".equals(st)) {
             throw new BusinessException("EXERCICE_BUDGETAIRE", "L'exercice budgétaire n'est pas ouvert.");
+        }
+    }
+
+    /** Refuse une opération datée dans un trimestre budgétaire clôturé (automatiquement ou manuellement). */
+    private void verifierTrimestreOuvert(Long exerciceBudgetaireId, java.time.LocalDate date, String quoi) {
+        if (exerciceBudgetaireId == null || date == null) {
+            return;
+        }
+        List<String> l = jdbc.queryForList("SELECT libelle FROM periodes_budgetaires WHERE exercice_budgetaire_id = ? AND statut = 'CLOTUREE' "
+                + "AND deleted_at IS NULL AND ? BETWEEN date_debut AND date_fin", String.class, exerciceBudgetaireId, date);
+        if (!l.isEmpty()) {
+            throw new BusinessException("TRIMESTRE_CLOTURE", "Le trimestre " + l.get(0) + " est clôturé : " + quoi
+                    + " du " + date + " est impossible. Datez l'opération dans le trimestre en cours, ou demandez la réouverture du trimestre.");
         }
     }
 

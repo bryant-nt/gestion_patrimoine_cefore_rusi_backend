@@ -1,4 +1,3 @@
-// @generated par l'outil de génération CEFORE-RUSI à partir du dictionnaire de données — ne pas modifier à la main
 package bi.cefore.rusi.referentiel.service.impl;
 
 import bi.cefore.rusi.referentiel.dto.request.CompteBancaireRequest;
@@ -11,6 +10,8 @@ import bi.cefore.rusi.shared.crud.AbstractCrudService;
 import bi.cefore.rusi.shared.crud.CrudSupport;
 import bi.cefore.rusi.shared.crud.FieldType;
 import bi.cefore.rusi.shared.crud.ResourceDescriptor;
+import bi.cefore.rusi.shared.exception.BusinessException;
+import bi.cefore.rusi.shared.util.MasqueUtils;
 import org.springframework.stereotype.Service;
 
 /**
@@ -41,5 +42,25 @@ public class CompteBancaireServiceImpl extends AbstractCrudService<CompteBancair
 
     public CompteBancaireServiceImpl(CompteBancaireRepository repository, CompteBancaireMapper mapper, CrudSupport support) {
         super(repository, mapper, support, DESCRIPTOR);
+    }
+
+    @Override
+    protected void beforeCreate(CompteBancaire entity, CompteBancaireRequest request) {
+        preparer(entity);
+    }
+
+    @Override
+    protected void beforeUpdate(CompteBancaire entity, CompteBancaireRequest request) {
+        preparer(entity);
+    }
+
+    /** Numéro obligatoire ; le numéro masqué (••••1234) est calculé, jamais saisi. */
+    private void preparer(CompteBancaire e) {
+        String numero = e.getNumeroCompte() == null ? "" : e.getNumeroCompte().replaceAll("\\s", "");
+        if (numero.isEmpty()) {
+            throw new BusinessException("COMPTE_BANCAIRE", "Le numéro de compte est obligatoire.");
+        }
+        e.setNumeroCompte(numero);
+        e.setNumeroMasque(MasqueUtils.masquer(numero));
     }
 }

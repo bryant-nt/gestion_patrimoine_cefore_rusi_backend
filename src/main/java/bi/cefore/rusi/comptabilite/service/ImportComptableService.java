@@ -63,8 +63,9 @@ public class ImportComptableService {
                 LocalDate date = date(first[1]);
                 List<SaisiePieceRequest.Ligne> ls = new ArrayList<>();
                 for (String[] l : g.getValue()) {
-                    Long compte = compte(l[3]);
-                    Long tiers = l[4] == null || l[4].isBlank() ? null : tiers(l[4]);
+                    Long[] ct = compteEtTiers(l[3], l[4]);
+                    Long compte = ct[0];
+                    Long tiers = ct[1];
                     LocalDate ech = l.length > 8 && !l[8].isBlank() ? date(l[8]) : null;
                     ls.add(new SaisiePieceRequest.Ligne(compte, tiers, l[5].trim(), montant(l[6]), montant(l[7]), null, null, null, ech,
                             first[2].trim(), null, null, null, null));
@@ -141,7 +142,8 @@ public class ImportComptableService {
             try {
                 BigDecimal md = montant(l[2]);
                 BigDecimal mc = montant(l[3]);
-                ls.add(new SaisiePieceRequest.Ligne(compte(l[0]), l[1].isBlank() ? null : tiers(l[1]), "Solde d'ouverture repris de Sage", md, mc,
+                Long[] ct = compteEtTiers(l[0], l[1]);
+                ls.add(new SaisiePieceRequest.Ligne(ct[0], ct[1], "Solde d'ouverture repris de Sage", md, mc,
                         null, null, null, null, "SAGE", null, null, null, null));
                 d = d.add(md);
                 c = c.add(mc);
@@ -206,20 +208,42 @@ public class ImportComptableService {
         return out;
     }
 
-    private Long compte(String numero) {
-        List<Long> ids = jdbc.queryForList("SELECT id FROM comptes_comptables WHERE numero_compte = ? AND deleted_at IS NULL LIMIT 1", Long.class, numero.trim());
-        if (ids.isEmpty()) {
-            throw new BusinessException("IMPORT", "Compte inconnu : " + numero);
+    /**
+     * Compte et tiers d'une ligne importée. Comme dans Sage, la colonne compte peut contenir un numéro auxiliaire
+     * (ex. 4110) : on prend alors son compte collectif (411) et le tiers correspondant.
+     */
+    private Long[] compteEtTiers(String compteCol, String tiersCol) {
+        String num = compteCol == null ? "" : compteCol.trim();
+        Long tiers = tiersCol == null || tiersCol.isBlank() ? null : tiers(tiersCol);
+        List<Long> ids = jdbc.queryForList("SELECT c.id FROM comptes_comptables c JOIN plans_comptables p ON p.id = c.plan_comptable_id "
+                + "WHERE c.numero_compte = ? AND c.deleted_at IS NULL AND p.est_actif = TRUE ORDER BY c.id LIMIT 1", Long.class, num);
+        if (!ids.isEmpty()) {
+            return new Long[] {ids.get(0), tiers};
         }
-        return ids.get(0);
+        List<Map<String, Object>> aux = auxiliaire(num);
+        if (!aux.isEmpty()) {
+            Long t = ((Number) aux.get(0).get("tiers_id")).longValue();
+            return new Long[] {((Number) aux.get(0).get("compte_collectif_id")).longValue(), tiers != null ? tiers : t};
+        }
+        throw new BusinessException("IMPORT", "Compte inconnu : " + num);
     }
 
+    /** Tiers par son code (ex. T0004) ou par son numéro auxiliaire (ex. 4110). */
     private Long tiers(String code) {
-        List<Long> ids = jdbc.queryForList("SELECT id FROM tiers WHERE code = ? AND deleted_at IS NULL LIMIT 1", Long.class, code.trim());
-        if (ids.isEmpty()) {
-            throw new BusinessException("IMPORT", "Tiers inconnu : " + code);
+        String c = code.trim();
+        List<Long> ids = jdbc.queryForList("SELECT id FROM tiers WHERE code = ? AND deleted_at IS NULL LIMIT 1", Long.class, c);
+        if (!ids.isEmpty()) {
+            return ids.get(0);
         }
-        return ids.get(0);
+        List<Map<String, Object>> aux = auxiliaire(c);
+        if (!aux.isEmpty()) {
+            return ((Number) aux.get(0).get("tiers_id")).longValue();
+        }
+        throw new BusinessException("IMPORT", "Tiers inconnu : " + code);
+    }
+
+    private List<Map<String, Object>> auxiliaire(String code) {
+        return jdbc.queryForList("SELECT tiers_id, compte_collectif_id FROM auxiliaires_comptables WHERE code_auxiliaire = ? AND deleted_at IS NULL LIMIT 1", code);
     }
 
     static LocalDate date(String s) {

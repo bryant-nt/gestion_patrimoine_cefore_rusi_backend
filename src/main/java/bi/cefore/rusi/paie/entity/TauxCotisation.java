@@ -40,6 +40,9 @@ public class TauxCotisation extends BaseEntity {
     @Column(name = "plafond")
     private BigDecimal plafond;
 
+    @Column(name = "rubriques_exclues")
+    private String rubriquesExclues;
+
     @Column(name = "date_debut", nullable = false)
     private LocalDate dateDebut;
 
@@ -135,5 +138,13 @@ public class TauxCotisation extends BaseEntity {
 
     public void setEstActif(Boolean estActif) {
         this.estActif = estActif;
+    }
+
+    public String getRubriquesExclues() {
+        return rubriquesExclues;
+    }
+
+    public void setRubriquesExclues(String rubriquesExclues) {
+        this.rubriquesExclues = rubriquesExclues;
     }
 }

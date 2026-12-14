@@ -11,6 +11,8 @@ public class TiersClientResponse {
 
     private Long id;
     private Long tiersId;
+    private Long compteCollectifId;
+    private String compteAuxiliaire;
     private String codeClient;
     private BigDecimal limiteCredit;
     private String conditionsPaiement;
@@ -125,5 +127,21 @@ public class TiersClientResponse {
 
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
+    }
+
+    public Long getCompteCollectifId() {
+        return compteCollectifId;
+    }
+
+    public void setCompteCollectifId(Long compteCollectifId) {
+        this.compteCollectifId = compteCollectifId;
+    }
+
+    public String getCompteAuxiliaire() {
+        return compteAuxiliaire;
+    }
+
+    public void setCompteAuxiliaire(String compteAuxiliaire) {
+        this.compteAuxiliaire = compteAuxiliaire;
     }
 }

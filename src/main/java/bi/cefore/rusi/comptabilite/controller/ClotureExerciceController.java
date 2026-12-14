@@ -46,10 +46,20 @@ public class ClotureExerciceController {
                 "Exercice créé avec ses périodes mensuelles");
     }
 
-    @PostMapping("/exercices/{id}/generer-periodes")
-    public ApiResponse<Integer> genererPeriodes(@PathVariable Long id, @RequestBody NouvelExercice req) {
+    @PostMapping("/exercices/{id}/regenerer-periodes")
+    public ApiResponse<Integer> regenererPeriodes(@PathVariable Long id) {
         perm.exiger("PERIODES_COMPTABLES", "CREER");
-        return ApiResponse.ok(service.genererPeriodes(id, req.dateDebut(), req.dateFin()), "Périodes générées");
+        int n = service.regenererPeriodes(id);
+        return ApiResponse.ok(n, n + " périodes recréées");
+    }
+
+    @PostMapping("/exercices/{id}/generer-periodes")
+    public ApiResponse<Integer> genererPeriodes(@PathVariable Long id, @RequestBody(required = false) NouvelExercice req) {
+        perm.exiger("PERIODES_COMPTABLES", "CREER");
+        int n = req == null || req.dateDebut() == null || req.dateFin() == null
+                ? service.genererPeriodes(id)
+                : service.genererPeriodes(id, req.dateDebut(), req.dateFin());
+        return ApiResponse.ok(n, n + " périodes générées");
     }
 
     @GetMapping("/exercices/{id}/controle")

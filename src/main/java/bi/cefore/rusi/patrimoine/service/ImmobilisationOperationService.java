@@ -71,7 +71,7 @@ public class ImmobilisationOperationService {
             BigDecimal v = (BigDecimal) im.get("valeur_acquisition");
             PieceComptable p = compta.generer(entite, "JOURNAL_IMMOBILISATION", ((Date) im.get("date_acquisition")).toLocalDate(), lib, "IMMOBILISATION", "patrimoine",
                     "immobilisations", id, List.of(LigneGeneree.debit(lng(im.get("compte_comptable_id")), null, lib, v),
-                            LigneGeneree.credit(parametres.compteParNumero("404"), lng(im.get("fournisseur_id")), lib, v)));
+                            LigneGeneree.credit(parametres.compteParNumero("402"), lng(im.get("fournisseur_id")), lib, v)));
             num = p.getNumeroPiece();
         }
         Map<String, Object> r = new LinkedHashMap<>(genererPlan(id));
@@ -94,6 +94,14 @@ public class ImmobilisationOperationService {
                 + "AND statut = 'COMPTABILISE'", BigDecimal.class, id));
         int dureeMois = im.get("duree_amortissement") == null ? 60 : ((Number) im.get("duree_amortissement")).intValue();
         String methode = im.get("methode_amortissement") == null ? "LINEAIRE" : String.valueOf(im.get("methode_amortissement")).toUpperCase();
+        if ("NON_AMORTISSABLE".equals(methode) || dureeMois <= 0) {
+            // terrains et biens non amortissables (catégorie IC-TER) : aucun plan d'amortissement
+            Map<String, Object> r = new LinkedHashMap<>();
+            r.put("planId", null);
+            r.put("methode", "NON_AMORTISSABLE");
+            r.put("annuites", new ArrayList<>());
+            return r;
+        }
         LocalDate debut = im.get("date_debut_amortissement") != null ? ((Date) im.get("date_debut_amortissement")).toLocalDate()
                 : ((Date) im.get("date_acquisition")).toLocalDate();
         LocalDate fin = debut.plusMonths(dureeMois).minusDays(1);
@@ -226,12 +234,12 @@ public class ImmobilisationOperationService {
             lignes.add(LigneGeneree.debit(lng(im.get("compte_amortissement_id")), null, lib, cumul));
         }
         if (vnc.signum() > 0) {
-            lignes.add(LigneGeneree.debit(parametres.compteParNumero("658"), null, "VNC des immobilisations cédées", vnc));
+            lignes.add(LigneGeneree.debit(parametres.compteParNumero("649"), null, "VNC des immobilisations cédées", vnc));
         }
         lignes.add(LigneGeneree.credit(lng(im.get("compte_comptable_id")), null, lib, valeur));
         if (p.signum() > 0) {
             lignes.add(LigneGeneree.debit(parametres.compte(entite, "COMPTE_ATTENTE"), null, "Prix de cession à encaisser", p));
-            lignes.add(LigneGeneree.credit(parametres.compteParNumero("758"), null, "Produit de cession", p));
+            lignes.add(LigneGeneree.credit(parametres.compteParNumero("749"), null, "Produit de cession", p));
         }
         PieceComptable piece = compta.generer(entite, "JOURNAL_IMMOBILISATION", d, lib, "CESSION", "patrimoine", "immobilisations", id, lignes);
         Long exo = piece.getExerciceComptableId();

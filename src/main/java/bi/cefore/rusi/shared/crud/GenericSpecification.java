@@ -22,7 +22,7 @@ import org.springframework.data.jpa.domain.Specification;
 public final class GenericSpecification {
 
     public static final Set<String> PARAMETRES_RESERVES = Set.of("page", "size", "sort", "q", "corbeille", "tousExercices",
-            "format", "ids");
+            "format", "ids", "colonnes", "titre");
 
     private GenericSpecification() {
     }

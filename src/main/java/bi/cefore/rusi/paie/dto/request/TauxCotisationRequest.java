@@ -34,6 +34,8 @@ public class TauxCotisationRequest {
 
     private BigDecimal plafond;
 
+    private String rubriquesExclues;
+
     @NotNull(message = "Date debut est obligatoire")
     private LocalDate dateDebut;
 
@@ -127,5 +129,13 @@ public class TauxCotisationRequest {
 
     public void setEstActif(Boolean estActif) {
         this.estActif = estActif;
+    }
+
+    public String getRubriquesExclues() {
+        return rubriquesExclues;
+    }
+
+    public void setRubriquesExclues(String rubriquesExclues) {
+        this.rubriquesExclues = rubriquesExclues;
     }
 }

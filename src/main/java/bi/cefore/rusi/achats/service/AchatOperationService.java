@@ -263,7 +263,7 @@ public class AchatOperationService {
         }
         BigDecimal ttc = ht.add(tva);
         LocalDate echeance = f.get("date_echeance") != null ? ((Date) f.get("date_echeance")).toLocalDate() : ((Date) f.get("date_facture")).toLocalDate().plusDays(30);
-        ecritures.add(LigneGeneree.credit(parametres.compte(entite, "COMPTE_FOURNISSEUR"), lng(f.get("fournisseur_id")), lib, ttc).avecEcheance(echeance));
+        ecritures.add(LigneGeneree.credit(parametres.compteTiers(entite, "COMPTE_FOURNISSEUR", lng(f.get("fournisseur_id"))), lng(f.get("fournisseur_id")), lib, ttc).avecEcheance(echeance));
         PieceComptable p = compta.generer(entite, "JOURNAL_ACHAT", ((Date) f.get("date_facture")).toLocalDate(), lib, "ACHAT", "achats", "factures_fournisseurs",
                 factureId, ecritures);
         BigDecimal paye = MoneyUtils.nz((BigDecimal) f.get("montant_paye"));
@@ -295,7 +295,7 @@ public class AchatOperationService {
         LocalDate d = date == null ? LocalDate.now() : date;
         String lib = "Règlement facture " + f.get("numero_facture");
         PieceComptable p = compta.genererSurJournal(entite, t.journalId(), d, lib, "REGLEMENT", "achats", "factures_fournisseurs", factureId,
-                List.of(LigneGeneree.debit(parametres.compte(entite, "COMPTE_FOURNISSEUR"), lng(f.get("fournisseur_id")), lib, m),
+                List.of(LigneGeneree.debit(parametres.compteTiers(entite, "COMPTE_FOURNISSEUR", lng(f.get("fournisseur_id"))), lng(f.get("fournisseur_id")), lib, m),
                         LigneGeneree.credit(t.compteComptableId(), null, lib, m)));
         tresorerie.mouvement(entite, t, null, "REGLEMENT_FOURNISSEUR", "SORTIE", d, m, lib, String.valueOf(f.get("numero_facture")), p.getId());
         BigDecimal nouveauReste = reste.subtract(m);

@@ -1,4 +1,3 @@
-// @generated par l'outil de génération CEFORE-RUSI à partir du dictionnaire de données — ne pas modifier à la main
 package bi.cefore.rusi.comptabilite.service.impl;
 
 import bi.cefore.rusi.comptabilite.dto.request.CompteComptableRequest;
@@ -11,6 +10,7 @@ import bi.cefore.rusi.shared.crud.AbstractCrudService;
 import bi.cefore.rusi.shared.crud.CrudSupport;
 import bi.cefore.rusi.shared.crud.FieldType;
 import bi.cefore.rusi.shared.crud.ResourceDescriptor;
+import bi.cefore.rusi.shared.exception.BusinessException;
 import org.springframework.stereotype.Service;
 
 /**
@@ -37,5 +37,28 @@ public class CompteComptableServiceImpl extends AbstractCrudService<CompteCompta
 
     public CompteComptableServiceImpl(CompteComptableRepository repository, CompteComptableMapper mapper, CrudSupport support) {
         super(repository, mapper, support, DESCRIPTOR);
+    }
+
+    @Override
+    protected void beforeCreate(CompteComptable entity, CompteComptableRequest request) {
+        valider(entity);
+    }
+
+    @Override
+    protected void beforeUpdate(CompteComptable entity, CompteComptableRequest request) {
+        valider(entity);
+    }
+
+    /** Numéro composé de chiffres ; la classe est déduite du premier chiffre. */
+    private void valider(CompteComptable e) {
+        if (e.getPlanComptableId() == null) {
+            throw new BusinessException("COMPTE", "Le plan comptable est obligatoire.");
+        }
+        String numero = e.getNumeroCompte() == null ? "" : e.getNumeroCompte().replaceAll("\\s", "");
+        if (!numero.matches("[1-9][0-9]*")) {
+            throw new BusinessException("COMPTE", "Le numéro de compte doit être composé uniquement de chiffres (ex. 401100).");
+        }
+        e.setNumeroCompte(numero);
+        e.setClasse(numero.substring(0, 1));
     }
 }

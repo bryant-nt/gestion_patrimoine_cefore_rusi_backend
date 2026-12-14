@@ -17,6 +17,13 @@ public class Tiers extends BaseEntity {
     @Column(name = "code", nullable = false)
     private String code;
 
+    @Column(name = "comptes_auxiliaires", insertable = false, updatable = false)
+    private String comptesAuxiliaires;
+
+    public String getComptesAuxiliaires() {
+        return comptesAuxiliaires;
+    }
+
     @Column(name = "type_tiers", nullable = false)
     private String typeTiers;
 

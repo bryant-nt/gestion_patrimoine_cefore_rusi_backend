@@ -14,6 +14,8 @@ public class TiersClientRequest {
     @NotNull(message = "Tiers est obligatoire")
     private Long tiersId;
 
+    private Long compteCollectifId;
+
     @Size(max = 30)
     private String codeClient;
 
@@ -73,5 +75,13 @@ public class TiersClientRequest {
 
     public void setStatutClient(String statutClient) {
         this.statutClient = statutClient;
+    }
+
+    public Long getCompteCollectifId() {
+        return compteCollectifId;
+    }
+
+    public void setCompteCollectifId(Long compteCollectifId) {
+        this.compteCollectifId = compteCollectifId;
     }
 }

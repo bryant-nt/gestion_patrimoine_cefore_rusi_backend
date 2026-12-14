@@ -105,7 +105,7 @@ public class ProjetSuiviService {
         LocalDate date = req.dateReception() == null ? LocalDate.now() : req.dateReception();
         Long cb = req.compteBancaireId() != null ? req.compteBancaireId() : (t.get("compte_bancaire_id") == null ? null : ((Number) t.get("compte_bancaire_id")).longValue());
         TresorerieOperationService.Tresor tr = tresorerie.tresor(entite, cb, req.caisseId());
-        Long produit = req.compteProduitId() != null ? req.compteProduitId() : parametres.compteParNumero("711");
+        Long produit = req.compteProduitId() != null ? req.compteProduitId() : parametres.compteParNumero("761");
         Long bailleur = ((Number) t.get("bailleur_id")).longValue();
         Long projet = t.get("projet_id") == null ? null : ((Number) t.get("projet_id")).longValue();
         String lib = "Tranche " + t.get("numero_tranche") + " — convention " + t.get("numero_convention");

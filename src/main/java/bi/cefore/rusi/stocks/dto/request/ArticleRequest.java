@@ -20,6 +20,8 @@ public class ArticleRequest {
     @Size(max = 50)
     private String code;
 
+    private String codeAnalytique;
+
     @NotBlank(message = "Designation est obligatoire")
     @Size(max = 255)
     private String designation;
@@ -227,5 +229,13 @@ public class ArticleRequest {
 
     public void setEstActif(Boolean estActif) {
         this.estActif = estActif;
+    }
+
+    public String getCodeAnalytique() {
+        return codeAnalytique;
+    }
+
+    public void setCodeAnalytique(String codeAnalytique) {
+        this.codeAnalytique = codeAnalytique;
     }
 }

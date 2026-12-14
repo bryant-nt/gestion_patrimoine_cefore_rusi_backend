@@ -27,6 +27,9 @@ public class ArticleMapper implements EntityMapper<Article, ArticleRequest, Arti
         if (req.getCode() != null) {
             e.setCode(req.getCode());
         }
+        if (req.getCodeAnalytique() != null) {
+            e.setCodeAnalytique(req.getCodeAnalytique());
+        }
         if (req.getDesignation() != null) {
             e.setDesignation(req.getDesignation());
         }
@@ -93,6 +96,9 @@ public class ArticleMapper implements EntityMapper<Article, ArticleRequest, Arti
         if (req.getCode() != null) {
             e.setCode(req.getCode());
         }
+        if (req.getCodeAnalytique() != null) {
+            e.setCodeAnalytique(req.getCodeAnalytique());
+        }
         if (req.getDesignation() != null) {
             e.setDesignation(req.getDesignation());
         }
@@ -142,6 +148,7 @@ public class ArticleMapper implements EntityMapper<Article, ArticleRequest, Arti
         r.setEntiteId(e.getEntiteId());
         r.setCategorieArticleId(e.getCategorieArticleId());
         r.setCode(e.getCode());
+        r.setCodeAnalytique(e.getCodeAnalytique());
         r.setDesignation(e.getDesignation());
         r.setDescription(e.getDescription());
         r.setReferenceFabricant(e.getReferenceFabricant());

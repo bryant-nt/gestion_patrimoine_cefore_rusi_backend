@@ -36,6 +36,8 @@ public class AvantagePersonnelRequest {
     @NotNull(message = "Valeur est obligatoire")
     private BigDecimal valeur;
 
+    private BigDecimal tauxBase;
+
     private Long deviseId;
 
     @NotNull(message = "Date debut est obligatoire")
@@ -144,5 +146,13 @@ public class AvantagePersonnelRequest {
 
     public void setStatut(String statut) {
         this.statut = statut;
+    }
+
+    public BigDecimal getTauxBase() {
+        return tauxBase;
+    }
+
+    public void setTauxBase(BigDecimal tauxBase) {
+        this.tauxBase = tauxBase;
     }
 }

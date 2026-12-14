@@ -1,4 +1,3 @@
-// @generated par l'outil de génération CEFORE-RUSI à partir du dictionnaire de données — ne pas modifier à la main
 package bi.cefore.rusi.referentiel.mapper;
 
 import bi.cefore.rusi.referentiel.dto.request.TiersBancaireRequest;
@@ -106,9 +105,7 @@ public class TiersBancaireMapper implements EntityMapper<TiersBancaire, TiersBan
 
     @Override
     public void applyDefaults(TiersBancaire e, AutoFillContext ctx) {
-        if (e.getNumeroCompte() == null || e.getNumeroCompte().isBlank()) {
-            e.setNumeroCompte(ctx.prochainNumero("tiers_bancaires"));
-        }
+        // Le numéro de compte bancaire est saisi, jamais généré.
     }
 
     @Override

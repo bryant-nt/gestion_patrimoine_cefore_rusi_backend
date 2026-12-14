@@ -11,6 +11,7 @@ import bi.cefore.rusi.shared.crud.AbstractCrudService;
 import bi.cefore.rusi.shared.crud.CrudSupport;
 import bi.cefore.rusi.shared.crud.FieldType;
 import bi.cefore.rusi.shared.crud.ResourceDescriptor;
+import bi.cefore.rusi.referentiel.service.CodeAnalytiqueService;
 import org.springframework.stereotype.Service;
 
 /**
@@ -25,6 +26,7 @@ public class ArticleServiceImpl extends AbstractCrudService<Article, ArticleRequ
             .field("entiteId", FieldType.LONG)
             .field("categorieArticleId", FieldType.LONG)
             .field("code", FieldType.STRING)
+            .field("codeAnalytique", FieldType.STRING)
             .field("designation", FieldType.STRING)
             .field("description", FieldType.STRING)
             .field("referenceFabricant", FieldType.STRING)
@@ -45,7 +47,21 @@ public class ArticleServiceImpl extends AbstractCrudService<Article, ArticleRequ
             .field("estActif", FieldType.BOOLEAN)
             .build();
 
-    public ArticleServiceImpl(ArticleRepository repository, ArticleMapper mapper, CrudSupport support) {
+    private final CodeAnalytiqueService codes;
+
+    public ArticleServiceImpl(ArticleRepository repository, ArticleMapper mapper, CrudSupport support, CodeAnalytiqueService codes) {
         super(repository, mapper, support, DESCRIPTOR);
+        this.codes = codes;
+    }
+
+    /** Code analytique d'inventaire [Catégorie]-[Sous-catégorie]-[N°] attribué selon la catégorie (ex. MAT-INF-001). */
+    @Override
+    protected void beforeCreate(Article e, ArticleRequest req) {
+        e.setCodeAnalytique(codes.pourArticle(e.getEntiteId(), null, e.getCategorieArticleId(), e.getCodeAnalytique()));
+    }
+
+    @Override
+    protected void beforeUpdate(Article e, ArticleRequest req) {
+        e.setCodeAnalytique(codes.pourArticle(e.getEntiteId(), e.getId(), e.getCategorieArticleId(), e.getCodeAnalytique()));
     }
 }

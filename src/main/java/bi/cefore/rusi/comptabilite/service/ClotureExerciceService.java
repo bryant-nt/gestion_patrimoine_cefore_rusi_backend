@@ -205,7 +205,7 @@ public class ClotureExerciceService {
     }
 
     /**
-     * Crée un exercice comptable et ses périodes mensuelles (calendrier libre).
+     * Crée un exercice comptable et ses périodes, mensuelles ou trimestrielles (calendrier libre).
      */
     @Transactional
     public Long creerExercice(Long entiteId, String code, String libelle, LocalDate debut, LocalDate fin, Long exerciceBudgetaireId) {
@@ -222,24 +222,145 @@ public class ClotureExerciceService {
         return id;
     }
 
+    /** Génère les périodes mensuelles d'un exercice à partir de ses propres dates. */
+    @Transactional
+    public int genererPeriodes(Long exerciceId) {
+        List<Map<String, Object>> ex = jdbc.queryForList("SELECT date_debut, date_fin FROM exercices_comptables WHERE id = ? AND deleted_at IS NULL", exerciceId);
+        if (ex.isEmpty()) {
+            throw new BusinessException("EXERCICE", "Exercice introuvable.");
+        }
+        return genererPeriodes(exerciceId, toLocalDate(ex.get(0).get("date_debut")), toLocalDate(ex.get(0).get("date_fin")));
+    }
+
+    private static LocalDate toLocalDate(Object o) {
+        if (o instanceof LocalDate d) {
+            return d;
+        }
+        if (o instanceof java.sql.Date d) {
+            return d.toLocalDate();
+        }
+        if (o instanceof java.time.LocalDateTime d) {
+            return d.toLocalDate();
+        }
+        return LocalDate.parse(String.valueOf(o).substring(0, 10));
+    }
+
     @Transactional
     public int genererPeriodes(Long exerciceId, LocalDate debut, LocalDate fin) {
         Long existantes = jdbc.queryForObject("SELECT COUNT(*) FROM periodes_comptables WHERE exercice_comptable_id = ? AND deleted_at IS NULL", Long.class, exerciceId);
         if (existantes != null && existantes > 0) {
             throw new BusinessException("PERIODES", "Les périodes de cet exercice existent déjà.");
         }
+        return creerPeriodes(exerciceId, debut, fin);
+    }
+
+    /** Mensuelles ou trimestrielles selon le paramètre PERIODICITE_PERIODES_COMPTABLES de l'entité. */
+    private int creerPeriodes(Long exerciceId, LocalDate debut, LocalDate fin) {
+        Long entite = jdbc.queryForObject("SELECT entite_id FROM exercices_comptables WHERE id = ?", Long.class, exerciceId);
+        boolean trimestres = parametres.valeur(entite, "PERIODICITE_PERIODES_COMPTABLES", "MENSUELLE").toUpperCase().startsWith("TRIM");
+        String annees = debut.getYear() == fin.getYear() ? String.valueOf(debut.getYear()) : debut.getYear() + "-" + fin.getYear();
         int n = 0;
         LocalDate d = debut;
         while (!d.isAfter(fin)) {
-            LocalDate f = YearMonth.from(d).atEndOfMonth();
+            LocalDate f = trimestres ? d.plusMonths(3).minusDays(1) : YearMonth.from(d).atEndOfMonth();
             if (f.isAfter(fin)) {
                 f = fin;
             }
             n++;
-            String lib = d.getMonth().getDisplayName(TextStyle.FULL, Locale.FRENCH) + " " + d.getYear();
+            String lib;
+            if (trimestres) {
+                lib = "T" + n + " " + annees;
+            } else {
+                lib = d.getMonth().getDisplayName(TextStyle.FULL, Locale.FRENCH) + " " + d.getYear();
+                lib = lib.substring(0, 1).toUpperCase() + lib.substring(1);
+            }
             jdbc.update("INSERT INTO periodes_comptables (exercice_comptable_id, numero, libelle, date_debut, date_fin, statut, created_at) "
-                    + "VALUES (?,?,?,?,?,'OUVERTE',NOW())", exerciceId, n, lib.substring(0, 1).toUpperCase() + lib.substring(1), d, f);
+                    + "VALUES (?,?,?,?,?,'OUVERTE',NOW())", exerciceId, n, lib, d, f);
             d = f.plusDays(1);
+        }
+        return n;
+    }
+
+    /**
+     * Refait le découpage d'un exercice OUVERT (ex. passage des mois aux trimestres, ou après un changement de dates) :
+     * les nouvelles périodes sont créées, les pièces et autres documents rattachés aux anciennes périodes sont
+     * reportés sur la nouvelle période qui contient leur date, puis les anciennes périodes sont supprimées.
+     */
+    @Transactional
+    public int regenererPeriodes(Long exerciceId) {
+        Map<String, Object> ex = exercice(exerciceId);
+        if (!"OUVERT".equals(ex.get("statut"))) {
+            throw new BusinessException("EXERCICE", "Seul un exercice ouvert peut être redécoupé.");
+        }
+        LocalDate debut = toLocalDate(ex.get("date_debut"));
+        LocalDate fin = toLocalDate(ex.get("date_fin"));
+        Long horsDates = jdbc.queryForObject("SELECT COUNT(*) FROM pieces_comptables WHERE exercice_comptable_id = ? AND deleted_at IS NULL "
+                + "AND (date_piece < ? OR date_piece > ?)", Long.class, exerciceId, debut, fin);
+        if (horsDates != null && horsDates > 0) {
+            throw new BusinessException("PERIODES", horsDates + " pièce(s) sont datées hors des nouvelles dates de l'exercice ("
+                    + debut + " → " + fin + ") : corrigez les dates de l'exercice ou ces pièces avant de redécouper.");
+        }
+        List<Long> anciennes = jdbc.queryForList("SELECT id FROM periodes_comptables WHERE exercice_comptable_id = ?", Long.class, exerciceId);
+        if (!anciennes.isEmpty()) {
+            String in = String.join(",", anciennes.stream().map(String::valueOf).toList());
+            // Les anciennes périodes sont marquées pour ne pas être confondues avec les nouvelles.
+            jdbc.update("UPDATE periodes_comptables SET numero = numero + 1000 WHERE id IN (" + in + ")");
+            int n = creerPeriodes(exerciceId, debut, fin);
+            String nouvelle = "(SELECT np.id FROM periodes_comptables np WHERE np.exercice_comptable_id = " + exerciceId
+                    + " AND np.numero < 1000 AND %s BETWEEN np.date_debut AND np.date_fin LIMIT 1)";
+            jdbc.update("UPDATE pieces_comptables p SET p.periode_comptable_id = " + String.format(nouvelle, "p.date_piece")
+                    + " WHERE p.periode_comptable_id IN (" + in + ")");
+            for (String[] t : new String[][] {{"amortissements", "a"}, {"clotures_comptables", "c"}, {"declarations_fiscales", "d"}}) {
+                try {
+                    jdbc.update("UPDATE " + t[0] + " " + t[1] + " SET " + t[1] + ".periode_comptable_id = (SELECT np.id FROM periodes_comptables np "
+                            + "JOIN periodes_comptables op ON op.id = " + t[1] + ".periode_comptable_id WHERE np.exercice_comptable_id = " + exerciceId
+                            + " AND np.numero < 1000 AND op.date_debut BETWEEN np.date_debut AND np.date_fin LIMIT 1) WHERE " + t[1]
+                            + ".periode_comptable_id IN (" + in + ")");
+                } catch (org.springframework.dao.DataAccessException e) {
+                    // table absente ou sans période : rien à reporter
+                }
+            }
+            jdbc.update("DELETE FROM periodes_comptables WHERE id IN (" + in + ")");
+            enregistrerCloture(((Number) ex.get("entite_id")).longValue(), exerciceId, null, "REDECOUPAGE_PERIODES",
+                    anciennes.size() + " période(s) remplacée(s) par " + n, "—", "—");
+            return n;
+        }
+        return creerPeriodes(exerciceId, debut, fin);
+    }
+
+    /**
+     * Clôture automatique des périodes échues (fin + DELAI_CLOTURE_TRIMESTRE_JOURS dépassée) sans pièce en attente.
+     * Une période contenant encore des pièces non comptabilisées reste ouverte (elle sera clôturée au passage suivant).
+     */
+    @Transactional
+    public int cloturerPeriodesEchues(LocalDate aujourdHui) {
+        int n = 0;
+        for (Map<String, Object> p : jdbc.queryForList("SELECT p.id, p.libelle, p.date_fin, p.exercice_comptable_id, e.entite_id FROM periodes_comptables p "
+                + "JOIN exercices_comptables e ON e.id = p.exercice_comptable_id WHERE p.statut = 'OUVERTE' AND e.statut = 'OUVERT' "
+                + "AND p.deleted_at IS NULL AND e.deleted_at IS NULL")) {
+            Long entite = ((Number) p.get("entite_id")).longValue();
+            if (!"TRUE".equalsIgnoreCase(parametres.valeur(entite, "CLOTURE_AUTOMATIQUE_PERIODES_COMPTABLES", "false"))) {
+                continue;
+            }
+            int delai = parametres.entier(entite, "DELAI_CLOTURE_TRIMESTRE_JOURS", 0);
+            if (!aujourdHui.isAfter(toLocalDate(p.get("date_fin")).plusDays(delai))) {
+                continue;
+            }
+            Long periodeId = ((Number) p.get("id")).longValue();
+            Long enCours = jdbc.queryForObject("SELECT COUNT(*) FROM pieces_comptables WHERE periode_comptable_id = ? AND deleted_at IS NULL "
+                    + "AND statut IN ('BROUILLON','SOUMISE','CONTROLEE','APPROUVEE')", Long.class, periodeId);
+            if (enCours != null && enCours > 0) {
+                continue;
+            }
+            jdbc.update("UPDATE periodes_comptables SET statut = 'CLOTUREE', updated_at = NOW() WHERE id = ?", periodeId);
+            Long exId = ((Number) p.get("exercice_comptable_id")).longValue();
+            String motif = "Clôture automatique : fin de la période " + p.get("libelle");
+            jdbc.update("INSERT INTO clotures_comptables (entite_id, exercice_comptable_id, periode_comptable_id, type_cloture, date_cloture, cloture_par, "
+                    + "statut, motif, created_at) VALUES (?,?,?,'PERIODE',NOW(),NULL,'EFFECTUEE',?,NOW())", entite, exId, periodeId, motif);
+            Long cid = jdbc.queryForObject("SELECT MAX(id) FROM clotures_comptables WHERE exercice_comptable_id = ?", Long.class, exId);
+            jdbc.update("INSERT INTO historique_clotures (cloture_comptable_id, utilisateur_id, action, ancien_statut, nouveau_statut, motif, date_action, created_at) "
+                    + "VALUES (?,NULL,'CLOTURE_AUTOMATIQUE_PERIODE','OUVERTE','CLOTUREE',?,NOW(),NOW())", cid, motif);
+            n++;
         }
         return n;
     }
@@ -257,11 +378,12 @@ public class ClotureExerciceService {
         }
         long mois = java.time.temporal.ChronoUnit.MONTHS.between(debut.withDayOfMonth(1), fin.withDayOfMonth(1)) + 1;
         LocalDate nf = nd.plusMonths(mois).minusDays(1);
-        String code = "EC" + nf.getYear();
+        String annees = nd.getYear() == nf.getYear() ? String.valueOf(nd.getYear()) : nd.getYear() + "-" + nf.getYear();
+        String code = "EC" + annees;
         if (code.equals(ex.get("code"))) {
             code = code + "-" + nd.getYear();
         }
-        return creerExercice(entite, code, "Exercice comptable " + nd.getYear(), nd, nf, null);
+        return creerExercice(entite, code, "Exercice comptable " + annees, nd, nf, null);
     }
 
     private void enregistrerCloture(Long entite, Long exerciceId, Long periodeId, String type, String motif, String ancien, String nouveau) {

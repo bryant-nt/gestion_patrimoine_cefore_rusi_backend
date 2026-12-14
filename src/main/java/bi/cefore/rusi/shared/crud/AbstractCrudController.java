@@ -80,6 +80,11 @@ public abstract class AbstractCrudController<Q, R> {
                                            @RequestParam Map<String, String> params) {
         permissions.exiger(resource, "EXPORTER");
         List<R> rows = service.exportList(params);
+        String colonnes = params.get("colonnes");
+        if (colonnes != null && !colonnes.isBlank()) {
+            // colonnes affichées à l'écran, avec leur libellé : export lisible (sans identifiants techniques)
+            return exportService.reponseMiseEnForme(rows, format, service.descriptor().getTable(), params.get("titre"), colonnes);
+        }
         return exportService.reponse(rows, format, service.descriptor().getTable());
     }
 

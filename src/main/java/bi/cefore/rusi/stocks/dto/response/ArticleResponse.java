@@ -13,6 +13,8 @@ public class ArticleResponse {
     private Long entiteId;
     private Long categorieArticleId;
     private String code;
+
+    private String codeAnalytique;
     private String designation;
     private String description;
     private String referenceFabricant;
@@ -260,5 +262,13 @@ public class ArticleResponse {
 
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
+    }
+
+    public String getCodeAnalytique() {
+        return codeAnalytique;
+    }
+
+    public void setCodeAnalytique(String codeAnalytique) {
+        this.codeAnalytique = codeAnalytique;
     }
 }

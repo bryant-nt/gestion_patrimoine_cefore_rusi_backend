@@ -1,6 +1,7 @@
 // @generated par l'outil de génération CEFORE-RUSI à partir du dictionnaire de données — ne pas modifier à la main
 package bi.cefore.rusi.paie.entity;
 
+import java.math.BigDecimal;
 import bi.cefore.rusi.shared.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -37,6 +38,9 @@ public class RubriquePaie extends BaseEntity {
 
     @Column(name = "est_imposable", nullable = false)
     private Boolean estImposable = Boolean.FALSE;
+
+    @Column(name = "taux_imposable")
+    private BigDecimal tauxImposable;
 
     @Column(name = "est_cotisable", nullable = false)
     private Boolean estCotisable = Boolean.FALSE;
@@ -177,5 +181,13 @@ public class RubriquePaie extends BaseEntity {
 
     public void setEstActif(Boolean estActif) {
         this.estActif = estActif;
+    }
+
+    public BigDecimal getTauxImposable() {
+        return tauxImposable;
+    }
+
+    public void setTauxImposable(BigDecimal tauxImposable) {
+        this.tauxImposable = tauxImposable;
     }
 }

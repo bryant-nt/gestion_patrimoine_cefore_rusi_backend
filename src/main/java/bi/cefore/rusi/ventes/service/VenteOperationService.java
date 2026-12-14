@@ -74,7 +74,7 @@ public class VenteOperationService {
         BigDecimal ttc = ht.add(tva);
         LocalDate date = ((Date) f.get("date_facture")).toLocalDate();
         LocalDate ech = f.get("date_echeance") == null ? date.plusDays(30) : ((Date) f.get("date_echeance")).toLocalDate();
-        ecritures.add(0, LigneGeneree.debit(parametres.compte(entite, "COMPTE_CLIENT"), lng(f.get("client_id")), lib, ttc).avecEcheance(ech));
+        ecritures.add(0, LigneGeneree.debit(parametres.compteTiers(entite, "COMPTE_CLIENT", lng(f.get("client_id"))), lng(f.get("client_id")), lib, ttc).avecEcheance(ech));
         PieceComptable p = compta.generer(entite, "JOURNAL_VENTE", date, lib, "VENTE", "ventes", "factures_clients", factureId, ecritures);
         jdbc.update("UPDATE factures_clients SET montant_ht = ?, montant_taxes = ?, montant_remise = ?, montant_ttc = ?, montant_restant = ? - montant_encaisse, "
                         + "statut = 'VALIDEE', valide_par = ?, date_validation = CURDATE(), updated_at = NOW() WHERE id = ?", ht, tva, remise, ttc, ttc,
@@ -96,7 +96,7 @@ public class VenteOperationService {
         String lib = "Encaissement " + e.get("numero_encaissement");
         PieceComptable p = compta.genererSurJournal(entite, t.journalId(), d, lib, "ENCAISSEMENT", "ventes", "encaissements_clients", encaissementId,
                 List.of(LigneGeneree.debit(t.compteComptableId(), null, lib, m),
-                        LigneGeneree.credit(parametres.compte(entite, "COMPTE_CLIENT"), lng(e.get("client_id")), lib, m)));
+                        LigneGeneree.credit(parametres.compteTiers(entite, "COMPTE_CLIENT", lng(e.get("client_id"))), lng(e.get("client_id")), lib, m)));
         tresorerie.mouvement(entite, t, null, "ENCAISSEMENT_CLIENT", "ENTREE", d, m, lib, String.valueOf(e.get("numero_encaissement")), p.getId());
         if (e.get("facture_client_id") != null) {
             Map<String, Object> f = ligne("factures_clients", lng(e.get("facture_client_id")));

@@ -30,6 +30,7 @@ public class TauxCotisationServiceImpl extends AbstractCrudService<TauxCotisatio
             .field("tauxPatronal", FieldType.DECIMAL)
             .field("baseCalcul", FieldType.STRING)
             .field("plafond", FieldType.DECIMAL)
+            .field("rubriquesExclues", FieldType.STRING)
             .field("dateDebut", FieldType.DATE)
             .field("dateFin", FieldType.DATE)
             .field("estActif", FieldType.BOOLEAN)

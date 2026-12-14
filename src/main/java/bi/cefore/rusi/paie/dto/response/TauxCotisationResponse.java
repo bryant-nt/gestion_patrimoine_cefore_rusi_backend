@@ -19,6 +19,8 @@ public class TauxCotisationResponse {
     private BigDecimal tauxPatronal;
     private String baseCalcul;
     private BigDecimal plafond;
+
+    private String rubriquesExclues;
     private LocalDate dateDebut;
     private LocalDate dateFin;
     private Boolean estActif;
@@ -171,5 +173,13 @@ public class TauxCotisationResponse {
 
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
+    }
+
+    public String getRubriquesExclues() {
+        return rubriquesExclues;
+    }
+
+    public void setRubriquesExclues(String rubriquesExclues) {
+        this.rubriquesExclues = rubriquesExclues;
     }
 }

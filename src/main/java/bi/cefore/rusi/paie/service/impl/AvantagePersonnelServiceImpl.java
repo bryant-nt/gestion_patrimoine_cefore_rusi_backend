@@ -29,6 +29,7 @@ public class AvantagePersonnelServiceImpl extends AbstractCrudService<AvantagePe
             .field("libelle", FieldType.STRING)
             .field("typeAvantage", FieldType.STRING)
             .field("valeur", FieldType.DECIMAL)
+            .field("tauxBase", FieldType.DECIMAL)
             .field("deviseId", FieldType.LONG)
             .field("dateDebut", FieldType.DATE)
             .field("dateFin", FieldType.DATE)

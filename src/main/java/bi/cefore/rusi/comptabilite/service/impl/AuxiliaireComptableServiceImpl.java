@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 public class AuxiliaireComptableServiceImpl extends AbstractCrudService<AuxiliaireComptable, AuxiliaireComptableRequest, AuxiliaireComptableResponse> implements AuxiliaireComptableService {
 
     public static final ResourceDescriptor DESCRIPTOR = ResourceDescriptor.builder("auxiliaires_comptables", "comptabilite", "AUXILIAIRES_COMPTABLES")
-            .entite("entiteId")
+            // pas de filtre par entité : les numéros auxiliaires suivent les tiers, communs à toutes les entités
             .search("codeAuxiliaire", "libelle", "statut")
             .field("entiteId", FieldType.LONG)
             .field("compteCollectifId", FieldType.LONG)

@@ -30,6 +30,7 @@ public class RubriquePaieServiceImpl extends AbstractCrudService<RubriquePaie, R
             .field("nature", FieldType.STRING)
             .field("formuleCalcul", FieldType.STRING)
             .field("estImposable", FieldType.BOOLEAN)
+            .field("tauxImposable", FieldType.DECIMAL)
             .field("estCotisable", FieldType.BOOLEAN)
             .field("entreDansBrut", FieldType.BOOLEAN)
             .field("entreDansNet", FieldType.BOOLEAN)
